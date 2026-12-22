@@ -19,7 +19,7 @@ export default function ContentBlock({ columns }: ContentBlockProps) {
   return (
     <section
       data-block-type="content"
-      className="grid min-w-0 grid-cols-12 gap-x-8 gap-y-6"
+      className="grid min-w-0 grid-cols-12 gap-y-6 md:gap-x-8"
     >
       {columns.map((column, index) => (
         <div
