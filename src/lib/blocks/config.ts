@@ -1,11 +1,10 @@
-import type { Block, Field } from "payload";
-
 import {
   FAQS_FIELD,
   linkField,
   pageEditor,
 } from "@/lib/collections/base-fields";
 import { CollectionName, RoutePath } from "@/lib/core/types/types";
+import type { Block, Field } from "payload";
 
 export const contentColumnFields: Field[] = [
   {

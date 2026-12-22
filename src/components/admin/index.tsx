@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, type ComponentType } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui";
+import Button from "@/components/ui/button";
 import { postJson } from "@/lib/core/util";
 import { IntlProvider } from "@/lib/providers/intl";
 import { SonnerProvider } from "@/lib/providers/sonner";
@@ -12,7 +12,7 @@ import { SonnerProvider } from "@/lib/providers/sonner";
 export const withProviders = <P extends object>(Inner: ComponentType<P>) => {
   return function Gated(props: P) {
     return (
-      <IntlProvider>
+      <IntlProvider scope="admin">
         <SonnerProvider />
         <Inner {...props} />
       </IntlProvider>

@@ -1,8 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 
-import type { ResolvedPageBlock } from "@/lib/core/types/types";
-import type { SiteSetting } from "@/payload-types";
-
 import ArchiveBlock from "@/components/blocks/archive";
 import CallToActionBlock from "@/components/blocks/call-to-action";
 import ContentBlock from "@/components/blocks/content";
@@ -11,6 +8,8 @@ import FooterNavBlock from "@/components/blocks/footer-nav";
 import GalleryBlock from "@/components/blocks/gallery";
 import HtmlEmbedBlock from "@/components/blocks/html-embed";
 import IconsBlock from "@/components/blocks/layout-icons";
+import type { ResolvedPageBlock } from "@/lib/core/types/types";
+import type { SiteSetting } from "@/payload-types";
 
 type HeaderBlock = NonNullable<
   NonNullable<SiteSetting["header"]>["blocks"]

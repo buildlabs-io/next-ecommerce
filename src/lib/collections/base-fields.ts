@@ -23,6 +23,8 @@ import {
 } from "@payloadcms/richtext-lexical";
 import { slugField } from "payload";
 
+import { CollectionName, RoutePath } from "@/lib/core/types/types";
+import { generatePreviewPath } from "@/lib/core/util";
 import type { User } from "@/payload-types";
 import type {
   PayloadRequest,
@@ -32,9 +34,6 @@ import type {
   GroupField,
   Tab,
 } from "payload";
-
-import { CollectionName, RoutePath } from "@/lib/core/types/types";
-import { generatePreviewPath } from "@/lib/core/util";
 
 type AdminConfig = {
   components?: Record<string, unknown>;

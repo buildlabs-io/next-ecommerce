@@ -1,9 +1,8 @@
-import type { GlobalConfig } from "payload";
-
 import { footerBlocks, HeaderIconsBlock } from "@/lib/blocks/layout";
 import { adminOnlyAccess, linkField } from "@/lib/collections/base-fields";
 import { revalidate } from "@/lib/collections/hooks";
 import { AppConst } from "@/lib/core/types/types";
+import type { GlobalConfig } from "payload";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",

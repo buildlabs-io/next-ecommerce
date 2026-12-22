@@ -91,10 +91,10 @@ Clone the repo and start a local PostgreSQL with Docker:
 docker run --name payload-ecommerce \
   -e POSTGRES_USER=admin \
   -e POSTGRES_PASSWORD=admin \
-  -e POSTGRES_DB=payload \
   -p 5443:5432 \
-  -v payload_ecommerce_data:/var/lib/postgresql \
-  -d postgres:18
+  -v payload_ecommerce_data_19:/var/lib/postgresql \
+  --restart unless-stopped \
+  -d postgres:19-alpine
 ```
 
 Create a `.env` file based on [`.env.example`](.env.example) and configure your environment variables, then install and run:

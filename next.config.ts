@@ -1,10 +1,9 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import appConfig from "@/lib/core/config";
 import type { NextConfig } from "next";
 import type { RemotePattern } from "next/dist/shared/lib/image-config";
-
-import appConfig from "@/lib/core/config";
 
 const withNextIntl = createNextIntlPlugin("./src/lib/intl/request.ts");
 
@@ -53,10 +52,6 @@ const nextConfig: NextConfig = {
       ? [new URL(appConfig.SERVER_URL).hostname]
       : undefined,
 
-  experimental: {
-    optimizePackageImports: ["react-icons", "@radix-ui/react-label"],
-  },
-
   headers: async () => [
     {
       source: "/:path*",
@@ -69,4 +64,17 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default withPayload(withNextIntl(nextConfig));
+const config = withPayload(withNextIntl(nextConfig));
+const payloadHeaders = config.headers;
+
+// Payload asks every page for the colour-scheme client hint (Critical-CH), but only its admin uses it.
+// On a first visit Chrome then requests the page twice, so the hint is kept to /admin.
+export default {
+  ...config,
+  headers: async () =>
+    ((await payloadHeaders?.()) ?? []).map((rule) =>
+      rule.headers.some(({ key }) => key === "Critical-CH")
+        ? { ...rule, source: "/admin/:path*" }
+        : rule,
+    ),
+} satisfies NextConfig;

@@ -1,6 +1,8 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+import appConfig from "@/lib/core/config";
+import { AppConst, OrderStatus, RoutePath } from "@/lib/core/types/types";
 import type {
   GalleryMedia,
   Media,
@@ -8,9 +10,6 @@ import type {
   SeoMedia,
 } from "@/lib/core/types/payload-types";
 import type { ReadonlyURLSearchParams } from "next/navigation";
-
-import appConfig from "@/lib/core/config";
-import { OrderStatus, RoutePath } from "@/lib/core/types/types";
 
 export type MediaVariant = "og" | "card" | "gallery";
 export type UploadMedia = Media | SeoMedia | GalleryMedia;
@@ -204,3 +203,39 @@ export const isValidOrderStatusTransition = (
 ): next is OrderStatus => {
   return (ORDER_STATUS_FLOW[current] || []).includes(next as OrderStatus);
 };
+
+declare global {
+  interface Window {
+    fbq?: (...args: unknown[]) => void;
+    ttq?: { track: (name: string) => void };
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+/** Reports an event to the analytics pixels that are on the page. */
+export const trackPixelEvent = (name: string) => {
+  if (process.env.NODE_ENV === "development") return;
+
+  if (typeof window.fbq === "function") {
+    window.fbq("trackCustom", name);
+  }
+
+  if (typeof window.ttq !== "undefined") {
+    window.ttq.track(name);
+  }
+
+  if (typeof window.gtag === "function") {
+    window.gtag("event", name);
+  }
+};
+
+/** Opens the cart drawer from anywhere; HeaderClient listens. */
+export const openCart = () =>
+  window.dispatchEvent(new Event(AppConst.CART_OPEN_EVENT));
+
+export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+/** The system setting, or "stop animations" in the accessibility panel (a class on <html>). */
+export const isMotionReduced = () =>
+  window.matchMedia(REDUCED_MOTION_QUERY).matches ||
+  document.documentElement.classList.contains("no-motion");

@@ -1,5 +1,3 @@
-import type { CollectionConfig } from "payload";
-
 import {
   DESCRIPTION_FIELD,
   FAQS_FIELD,
@@ -11,6 +9,7 @@ import {
 } from "@/lib/collections/base-fields";
 import { makeRevalidateHooks, normalizeFaqs } from "@/lib/collections/hooks";
 import { CollectionName, RoutePath } from "@/lib/core/types/types";
+import type { CollectionConfig } from "payload";
 
 export const Category: CollectionConfig = {
   slug: RoutePath.category,

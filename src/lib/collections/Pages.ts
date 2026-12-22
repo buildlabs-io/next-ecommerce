@@ -1,5 +1,3 @@
-import type { CollectionConfig } from "payload";
-
 import { pageBlocks } from "@/lib/blocks/config";
 import { hero } from "@/lib/blocks/hero";
 import {
@@ -10,6 +8,7 @@ import {
 } from "@/lib/collections/base-fields";
 import { makeRevalidateHooks, normalizeFaqs } from "@/lib/collections/hooks";
 import { CollectionName, RoutePath } from "@/lib/core/types/types";
+import type { CollectionConfig } from "payload";
 
 const RESERVED_PAGE_SLUGS = [
   "admin",

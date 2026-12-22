@@ -2,14 +2,13 @@ import { randomBytes } from "node:crypto";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { adminOnlyAccess } from "@/lib/collections/base-fields";
+import appConfig from "@/lib/core/config";
 import type {
   CollectionConfig,
   ImageSize,
   ImageUploadFormatOptions,
 } from "payload";
-
-import { adminOnlyAccess } from "@/lib/collections/base-fields";
-import appConfig from "@/lib/core/config";
 
 const PUBLIC_DIR = resolve(
   dirname(fileURLToPath(import.meta.url)),

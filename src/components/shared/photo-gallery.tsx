@@ -1,44 +1,60 @@
 import Script from "next/script";
 
-import type { GalleryMedia } from "@/payload-types";
-
 import ImageVideo from "@/components/shared/image-video";
 import appConfig from "@/lib/core/config";
+import { cn } from "@/lib/core/util";
+import type { GalleryMedia } from "@/payload-types";
 
 export default function PhotoGallery({
   id,
   images,
   selectImageLabel,
+  fallbackAlt,
+  variant = "page",
 }: {
   id: number | string;
   images: GalleryMedia[];
   selectImageLabel: string;
+  /** For photos saved without alt text, such as a product's name. */
+  fallbackAlt?: string | null;
+  /** "product": wider, with the thumbnails in a column beside the photo on large screens. */
+  variant?: "page" | "product";
 }) {
+  const isProduct = variant === "product";
   const canNavigate = images.length > 1;
   const galleryId = `gallery-${String(id).replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 
   if (!images.length) return null;
 
   return (
-    <div id={galleryId} data-gallery dir={appConfig.LOCAL.dir}>
+    <div
+      id={galleryId}
+      data-gallery
+      dir={appConfig.LOCAL.dir}
+      className={cn(
+        "mx-auto w-full",
+        isProduct
+          ? "max-w-xl lg:grid lg:max-w-none lg:grid-cols-[4.5rem_minmax(0,1fr)] lg:items-start lg:gap-4"
+          : "max-w-120",
+      )}
+    >
       <style>{`
         ${images
           .map(
             (_, index) => `
               #${galleryId} .gallery-radio-${index}:checked ~ .gallery-dots .gallery-dot-${index} {
                 width: 1.75rem;
-                background-color: oklch(var(--foreground));
+                background-color: var(--foreground);
               }
 
               #${galleryId} .gallery-radio-${index}:checked ~ .gallery-thumbs .gallery-thumb-${index} {
-                border-color: oklch(var(--foreground));
-                box-shadow: 0 0 0 2px color-mix(in oklab, oklch(var(--foreground)) 25%, transparent);
-                opacity: 1;
+                border-color: var(--foreground);
+                                opacity: 1;
               }
 
               #${galleryId} .gallery-radio-${index}:focus-visible ~ .gallery-dots .gallery-dot-${index},
               #${galleryId} .gallery-radio-${index}:focus-visible ~ .gallery-thumbs .gallery-thumb-${index} {
-                outline: 2px solid oklch(var(--ring));
+                outline: 2px solid var(--ring);
                 outline-offset: 2px;
               }
             `,
@@ -73,12 +89,19 @@ export default function PhotoGallery({
 
       <div
         dir={appConfig.LOCAL.dir}
-        className="gallery-viewport relative mx-auto aspect-[3/4] w-full max-w-md snap-x snap-mandatory overflow-x-auto scroll-smooth rounded-lg bg-neutral-100 [scrollbar-width:none] sm:overflow-hidden dark:bg-neutral-900 [&::-webkit-scrollbar]:hidden"
+        // Swiped on phones, so it can also take the keyboard focus to scroll.
+        tabIndex={0}
+        role="region"
+        aria-label={selectImageLabel}
+        className={cn(
+          "gallery-viewport relative aspect-3/4 w-full snap-x snap-mandatory overflow-x-auto rounded-3xl bg-card scrollbar-none motion-safe:scroll-smooth sm:overflow-hidden [&::-webkit-scrollbar]:hidden",
+          isProduct && "lg:col-start-2 lg:row-start-1",
+        )}
         data-gallery-viewport
       >
         <div
           dir={appConfig.LOCAL.dir}
-          className="gallery-track flex h-full w-full transition-transform duration-500 ease-in-out motion-reduce:transition-none"
+          className="gallery-track flex h-full w-full transition-transform duration-500 ease-(--ease-out-strong) motion-reduce:transition-none"
           data-gallery-track
         >
           {images.map((image, index) => (
@@ -89,13 +112,14 @@ export default function PhotoGallery({
             >
               <ImageVideo
                 resource={image}
+                alt={image.alt || fallbackAlt || undefined}
                 variant="gallery"
                 fill
                 className="relative h-full w-full"
-                imgClassName="object-contain"
+                imgClassName="object-cover"
                 videoClassName="h-full w-full object-cover"
                 priority={index === 0}
-                size="(max-width: 640px) 100vw, 448px"
+                size="(max-width: 640px) 100vw, 480px"
               />
             </div>
           ))}
@@ -103,17 +127,16 @@ export default function PhotoGallery({
       </div>
 
       {canNavigate ? (
+        // Visual only: the radio buttons above carry the same choice for keyboards and screen readers.
         <div
-          role="group"
-          aria-label={selectImageLabel}
-          className="gallery-dots mt-4 flex justify-center gap-6 sm:hidden"
+          aria-hidden="true"
+          className="gallery-dots mt-4 flex justify-center gap-3 sm:hidden"
         >
           {images.map((image, index) => (
             <label
               key={`${image.id}-dot-${index}`}
               htmlFor={`${galleryId}-radio-${index}`}
-              aria-label={`${selectImageLabel} ${index + 1}`}
-              className={`gallery-dot gallery-dot-${index} h-2.5 w-2.5 cursor-pointer rounded-full bg-neutral-300 transition-all hover:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600`}
+              className={`gallery-dot gallery-dot-${index} h-2 w-2 cursor-pointer rounded-full bg-border transition-[width,background-color] duration-200 motion-reduce:transition-none`}
               data-gallery-select={index}
             />
           ))}
@@ -121,21 +144,30 @@ export default function PhotoGallery({
       ) : null}
 
       {canNavigate ? (
+        // Mouse targets only, like the dots: the radio buttons above carry the choice for keyboards and screen readers.
         <div
-          role="group"
-          aria-label={selectImageLabel}
-          className="gallery-thumbs mt-4 hidden grid-cols-5 gap-3 sm:grid"
+          aria-hidden="true"
+          className={cn(
+            // A row that scrolls when there are more than five; a column beside the photo on product pages.
+            "gallery-thumbs mt-3 hidden gap-3 overflow-x-auto overscroll-contain scrollbar-none sm:flex [&::-webkit-scrollbar]:hidden",
+            isProduct &&
+              "lg:col-start-1 lg:row-start-1 lg:mt-0 lg:max-h-[calc(100dvh-8rem)] lg:flex-col lg:overflow-x-visible lg:overflow-y-auto",
+          )}
         >
           {images.map((image, index) => (
             <label
               key={`${image.id}-thumbnail-${index}`}
               htmlFor={`${galleryId}-radio-${index}`}
-              aria-label={`${selectImageLabel} ${index + 1}`}
-              className={`gallery-thumb gallery-thumb-${index} group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-lg border-2 border-transparent bg-neutral-100 opacity-70 transition hover:opacity-100 dark:bg-neutral-900`}
+              className={cn(
+                `gallery-thumb gallery-thumb-${index}`,
+                "group relative aspect-3/4 w-[calc((100%-3rem)/5)] shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 border-transparent bg-card opacity-65 transition-[opacity,border-color] duration-150 hover:opacity-100",
+                isProduct && "lg:w-full",
+              )}
               data-gallery-select={index}
             >
               <ImageVideo
                 resource={image}
+                alt=""
                 variant="gallery"
                 fill
                 className="pointer-events-none relative h-full w-full"
@@ -179,8 +211,12 @@ export default function PhotoGallery({
 
                   if (window.matchMedia("(max-width: 639px)").matches) {
                     track.style.transform = "none";
+                    // No sliding for visitors who turned motion off, here or in the accessibility panel.
+                    const still =
+                      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+                      document.documentElement.classList.contains("no-motion");
                     slide.scrollIntoView({
-                      behavior: "smooth",
+                      behavior: still ? "auto" : "smooth",
                       block: "nearest",
                       inline: "center",
                     });

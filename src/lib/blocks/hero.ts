@@ -1,6 +1,5 @@
-import type { Field } from "payload";
-
 import { baseEditor, linkField } from "@/lib/collections/base-fields";
+import type { Field } from "payload";
 
 export const hero: Field = {
   name: "hero",

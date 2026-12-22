@@ -1,14 +1,36 @@
+import { cache } from "react";
+
+import Queries from "@/lib/core/dal/queries";
 import type { DalStatic } from "@/lib/core/types/types";
 
 // import Api from "@/lib/core/dal/api";
-// const DAL: DalStatic = Api;
+// const Source: DalStatic = Api;
 
-import Queries from "@/lib/core/dal/queries";
-const DAL: DalStatic = Queries;
+const Source: DalStatic = Queries;
+
+/**
+ * One call per request: a page and its generateMetadata ask for the same document, and the
+ * layout, header and footer for the same settings. React's cache shares the first answer within
+ * a render (draft previews included, where unstable_cache is skipped); across requests, the
+ * tagged unstable_cache / fetch cache in each source still applies.
+ */
+const DAL: DalStatic = {
+  queryAllProducts: cache(() => Source.queryAllProducts()),
+  queryCategoryBySlug: cache((slug: string) =>
+    Source.queryCategoryBySlug(slug),
+  ),
+  queryProductBySlug: cache((slug: string) => Source.queryProductBySlug(slug)),
+  queryPageBySlug: cache((slug: string) => Source.queryPageBySlug(slug)),
+  queryArchiveProducts: (options) => Source.queryArchiveProducts(options),
+  queryArchivePages: (options) => Source.queryArchivePages(options),
+  queryArchiveCategories: (options) => Source.queryArchiveCategories(options),
+  querySiteSettings: cache(() => Source.querySiteSettings()),
+  querySitemapData: cache(() => Source.querySitemapData()),
+  queryCurrentUser: (req) => Source.queryCurrentUser(req),
+};
 
 export default DAL;
 
-/*
 /*
   ============================================================
   Data Access Layer (DAL) — Mode Selector

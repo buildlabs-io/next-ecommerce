@@ -1,8 +1,7 @@
 import Stripe from "stripe";
 
-import type { Field, Payload } from "payload";
-
 import { stripeConfig } from "@/lib/stripe/config";
+import type { Field, Payload } from "payload";
 
 let stripeClient: Stripe | undefined;
 

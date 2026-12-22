@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Elements,
   PaymentElement,
@@ -10,13 +8,13 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import GenericForm from "@/components/shared/generic-form";
-import { Message } from "@/components/ui";
+import Message from "@/components/ui/message";
 import {
   checkoutFormConfig,
   type CheckoutFormData,
 } from "@/lib/core/types/form";
 import { postJson } from "@/lib/core/util";
-import stripeConfig, { stripePromise } from "@/lib/stripe/config";
+import stripeConfig, { getStripe } from "@/lib/stripe/config";
 
 export type CheckoutPaymentProps = {
   cartId: number | undefined;
@@ -71,7 +69,7 @@ export default function CheckoutPayment({
   }
 
   return (
-    <Elements stripe={stripePromise} options={{ clientSecret }}>
+    <Elements stripe={getStripe()} options={{ clientSecret }}>
       <StripeCheckoutForm
         cartId={cartId as number}
         clientSecret={clientSecret}

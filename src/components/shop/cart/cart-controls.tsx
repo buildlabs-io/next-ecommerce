@@ -1,46 +1,28 @@
-"use client";
-
 import { useCart } from "@payloadcms/plugin-ecommerce/client/react";
-import { type ComponentProps, useMemo } from "react";
-import { FaMinus, FaPlus } from "react-icons/fa6";
-import { HiXMark, HiOutlineShoppingBag } from "react-icons/hi2";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import type { Cart } from "@/payload-types";
 
-import { Button } from "@/components/ui";
-import { cn } from "@/lib/core/util";
+export type CartItem = NonNullable<Cart["items"]>[number];
 
-type CartItem = NonNullable<Cart["items"]>[number];
+const STEP_BUTTON =
+  "flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-35";
 
-export const OpenCartButton = ({
-  quantity,
-  ...rest
-}: {
-  quantity?: number;
-} & ComponentProps<typeof Button>) => {
-  return (
-    <Button
-      variant="outline"
-      size="icon"
-      className=" relative flex items-center justify-center  border-0 mb-1  border-neutral-300 bg-white shadow-sm transition hover:bg-neutral-100 hover:shadow-md dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800"
-      {...rest}
-    >
-      <HiOutlineShoppingBag className="size-7" />
+/** The product's name, so each row's buttons say which product they change. */
+export const itemTitle = (item: CartItem) =>
+  item.product && typeof item.product === "object" ? item.product.title : "";
 
-      {quantity && quantity > 0 && (
-        <span
-          className="
-            absolute -top-1 -right-2
-            flex h-5 min-w-[1.25rem] items-center justify-center
-            rounded-full bg-indigo-600 px-1
-            text-[10px] font-semibold text-white
-          "
-        >
-          {quantity}
-        </span>
-      )}
-    </Button>
-  );
+/** Whether one more fits in stock. */
+const canAddOne = (item: CartItem) => {
+  const target =
+    item.variant && typeof item.variant === "object"
+      ? item.variant
+      : item.product && typeof item.product === "object"
+        ? item.product
+        : null;
+  const inventory = target?.inventory;
+  return typeof inventory !== "number" || (item.quantity ?? 0) < inventory;
 };
 
 export const EditItemQuantityButton = ({
@@ -50,87 +32,56 @@ export const EditItemQuantityButton = ({
   item: CartItem;
   type: "minus" | "plus";
 }) => {
+  const t = useTranslations("cart");
   const { decrementItem, incrementItem, isLoading } = useCart();
-
-  const disabled = useMemo(() => {
-    if (!item?.id) return true;
-
-    const target =
-      item.variant && typeof item.variant === "object"
-        ? item.variant
-        : item.product && typeof item.product === "object"
-          ? item.product
-          : null;
-
-    if (
-      target &&
-      typeof target === "object" &&
-      target.inventory !== undefined &&
-      target.inventory !== null
-    ) {
-      if (
-        type === "plus" &&
-        item.quantity !== undefined &&
-        item.quantity !== null
-      ) {
-        return item.quantity >= target.inventory;
-      }
-    }
-
-    return false;
-  }, [item, type]);
+  const disabled =
+    !item?.id || isLoading || (type === "plus" && !canAddOne(item));
 
   return (
     <button
-      disabled={disabled || isLoading}
-      aria-label={
-        type === "plus" ? "Increase item quantity" : "Reduce item quantity"
-      }
-      className={cn(
-        "ease hover:cursor-pointer flex h-full min-w-[36px] max-w-[36px] flex-none items-center justify-center rounded-full px-2 transition-all duration-200 hover:border-neutral-800 hover:opacity-80",
-        {
-          "cursor-not-allowed": disabled || isLoading,
-          "ml-auto": type === "minus",
-        },
-      )}
-      onClick={(e) => {
-        e.preventDefault();
+      type="button"
+      disabled={disabled}
+      aria-label={`${type === "plus" ? t("increase") : t("decrease")}: ${itemTitle(item)}`}
+      className={STEP_BUTTON}
+      onClick={() => {
         if (!item?.id) return;
         if (type === "plus") incrementItem(item.id);
         else decrementItem(item.id);
       }}
-      type="button"
     >
       {type === "plus" ? (
-        <FaPlus className="h-4 w-4 text-neutral-600 dark:text-neutral-400 hover:text-blue-500" />
+        <Plus className="size-4" />
       ) : (
-        <FaMinus className="h-4 w-4 text-neutral-600 dark:text-neutral-400 hover:text-blue-500" />
+        <Minus className="size-4" />
       )}
     </button>
   );
 };
 
-export const DeleteItemButton = ({ item }: { item: CartItem }) => {
+/** Removes the row at once; the drawer then offers to bring it back. */
+export const DeleteItemButton = ({
+  item,
+  onRemoved,
+}: {
+  item: CartItem;
+  onRemoved?: (item: CartItem) => void;
+}) => {
+  const t = useTranslations("cart");
   const { isLoading, removeItem } = useCart();
-  const itemId = item?.id;
 
   return (
     <button
-      aria-label="Remove cart item"
-      className={cn(
-        "ease hover:cursor-pointer flex h-[17px] w-[17px] items-center justify-center rounded-full bg-neutral-500 transition-all duration-200",
-        {
-          "cursor-not-allowed px-0": !itemId || isLoading,
-        },
-      )}
-      disabled={!itemId || isLoading}
-      onClick={(e) => {
-        e.preventDefault();
-        if (itemId) removeItem(itemId);
-      }}
       type="button"
+      aria-label={`${t("remove")}: ${itemTitle(item)}`}
+      disabled={!item?.id || isLoading}
+      className="-me-3 -mt-2.5 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-35"
+      onClick={async () => {
+        if (!item?.id) return;
+        await removeItem(item.id);
+        onRemoved?.(item);
+      }}
     >
-      <HiXMark className="mx-px h-4 w-4 text-white dark:text-black" />
+      <Trash2 className="size-4" />
     </button>
   );
 };

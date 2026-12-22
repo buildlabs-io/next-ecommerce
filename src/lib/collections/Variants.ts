@@ -1,10 +1,9 @@
-import type { CollectionOverride } from "@payloadcms/plugin-ecommerce/types";
-import type { Field } from "payload";
-
 import {
   adminOnlyAccess,
   patchPricesGroupField,
 } from "@/lib/collections/base-fields";
+import type { CollectionOverride } from "@payloadcms/plugin-ecommerce/types";
+import type { Field } from "payload";
 
 export const Variants: CollectionOverride = ({ defaultCollection }) => {
   const fields = (defaultCollection.fields ?? []).map((f): Field => {

@@ -1,6 +1,5 @@
-import type { MetadataRoute } from "next";
-
 import appConfig from "@/lib/core/config";
+import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {

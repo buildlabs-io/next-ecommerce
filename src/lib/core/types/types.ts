@@ -33,6 +33,12 @@ export enum OrderStatus {
 export const AppConst = {
   CACHE_TAG_BOOTSTRAP: "bootstrap",
   CACHE_TAG_SITEMAP: "sitemap",
+  THEME_KEY: "payload-theme",
+  A11Y_KEY: "payload-a11y",
+  /** Readable marker set on admin sign-in, so only editors ask the API who is signed in. */
+  EDITOR_COOKIE: "payload-editor",
+  /** Sent on window to open the cart drawer, such as after "Add to cart". */
+  CART_OPEN_EVENT: "cart:open",
 } as const;
 
 export type PropsSlug = { params: Promise<{ slug: string }> };
@@ -157,4 +163,6 @@ export type ProductSinglePage = Pick<
   purchase_section: ProductPurchaseSectionData;
   relatedProducts: Product[];
   reviews: Review[];
+  /** The first category, for the breadcrumb; null when the product has none. */
+  category: { title: string; slug: string } | null;
 };

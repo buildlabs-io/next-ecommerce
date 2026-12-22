@@ -170,7 +170,7 @@
                 "direction": "ltr",
                 "format": "center",
                 "indent": 0,
-                "tag": "h3",
+                "tag": "h2",
                 "version": 1
               },
               {
@@ -291,7 +291,7 @@
                 "direction": "ltr",
                 "format": "center",
                 "indent": 0,
-                "tag": "h3",
+                "tag": "h2",
                 "version": 1
               },
               {

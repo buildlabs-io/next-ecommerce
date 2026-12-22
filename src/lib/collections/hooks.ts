@@ -1,13 +1,12 @@
 import { revalidateTag } from "next/cache";
 
+import { AppConst, CollectionName } from "@/lib/core/types/types";
+import { getRevalidateTag } from "@/lib/core/util";
 import type { Product } from "@/lib/core/types/payload-types";
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
 } from "payload";
-
-import { AppConst, CollectionName } from "@/lib/core/types/types";
-import { getRevalidateTag } from "@/lib/core/util";
 
 export const normalizeFaqs = <T extends { faqs?: unknown }>(
   data: T | undefined | null,
@@ -27,8 +26,9 @@ export const normalizeFaqs = <T extends { faqs?: unknown }>(
   return data;
 };
 
+// Expires at once: the next visit after a save already sees the change.
 export const revalidate = (tag: string) =>
-  revalidateTag(getRevalidateTag(tag), "max");
+  revalidateTag(getRevalidateTag(tag), { expire: 0 });
 
 export function makeRevalidateHooks(collection: CollectionName): {
   afterChange: CollectionAfterChangeHook[];

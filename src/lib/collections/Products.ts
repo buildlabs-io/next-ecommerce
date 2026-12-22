@@ -1,7 +1,3 @@
-import type { Product } from "@/lib/core/types/payload-types";
-import type { CollectionOverride } from "@payloadcms/plugin-ecommerce/types";
-import type { Field } from "payload";
-
 import {
   DESCRIPTION_FIELD,
   FAQS_FIELD,
@@ -14,6 +10,9 @@ import {
 } from "@/lib/collections/base-fields";
 import { makeRevalidateHooks, normalizeFaqs } from "@/lib/collections/hooks";
 import { CollectionName, RoutePath } from "@/lib/core/types/types";
+import type { Product } from "@/lib/core/types/payload-types";
+import type { CollectionOverride } from "@payloadcms/plugin-ecommerce/types";
+import type { Field } from "payload";
 
 const getFieldName = (field: Field) =>
   "name" in field && typeof field.name === "string" ? field.name : undefined;

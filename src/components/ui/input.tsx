@@ -1,21 +1,13 @@
+import { cn } from "@/lib/core/util";
 import type { ComponentProps } from "react";
 
-import { cn } from "@/lib/core/util";
+/** The look of every text field; a textarea adds its own height. */
+export const fieldClassName =
+  "mt-2 w-full min-w-0 rounded-xl border border-input bg-background px-4 text-base text-foreground transition-colors placeholder:text-muted-foreground hover:border-foreground/60 focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground focus-visible:outline-none aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function Input({
   className,
-  type,
   ...props
 }: ComponentProps<"input">) {
-  return (
-    <input
-      type={type}
-      data-slot="input"
-      className={cn(
-        "border-input  flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm mt-2",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <input className={cn(fieldClassName, "h-12", className)} {...props} />;
 }

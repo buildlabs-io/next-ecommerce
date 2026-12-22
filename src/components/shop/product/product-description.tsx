@@ -1,67 +1,81 @@
-import type { ProductSinglePage } from "@/lib/core/types/types";
+import { ChevronLeft } from "lucide-react";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
-import { Price } from "@/components/shared/elements-ssr";
-import { ProductPurchaseSection } from "@/components/shared/wrappers";
-import { Faq, RichText } from "@/components/ui";
-import { isRtl } from "@/lib/core/util";
+import { LazyProductPurchaseSection } from "@/components/shared/lazy";
+import Faq from "@/components/ui/faq";
+import Price from "@/components/ui/price";
+import RichText from "@/components/ui/rich-text";
+import { type ProductSinglePage, RoutePath } from "@/lib/core/types/types";
 
-export default function ProductDescription({
+export default async function ProductDescription({
   product,
 }: {
   product: ProductSinglePage;
 }) {
-  const isLongTitle = (product.title || "").length > 30;
-  const rtl = isRtl(product.title);
+  const { purchase_section: purchase } = product;
+  const t = await getTranslations("general");
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="border-b pb-6">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <h1
-            dir={rtl ? "rtl" : "ltr"}
-            className={[
-              "font-bold leading-tight break-words",
-              isLongTitle ? "text-3xl" : "text-4xl",
-              rtl ? "text-right" : "text-left",
-            ].join(" ")}
-          >
-            {product.title}
-          </h1>
-
-          <div className="flex lg:justify-end">
-            <div className="rounded-full bg-[#9F1239] px-4 py-1 text-2xl font-bold text-white whitespace-nowrap">
-              {product.purchase_section.variants.length > 0 ? (
-                <Price
-                  highestAmount={product.purchase_section.priceRange.max}
-                  lowestAmount={product.purchase_section.priceRange.min}
+    <div className="flex flex-col gap-7">
+      <div>
+        <nav aria-label={t("breadcrumb")} className="mb-3 text-sm">
+          <ol className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+            <li>
+              <Link
+                href="/"
+                className="touch-target transition-colors hover:text-foreground"
+              >
+                {t("home")}
+              </Link>
+            </li>
+            {product.category ? (
+              <li className="flex items-center gap-1.5">
+                <ChevronLeft
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 ltr:rotate-180"
                 />
-              ) : (
-                <Price amount={product.purchase_section.price} />
-              )}
-            </div>
-          </div>
+                <Link
+                  href={`/${RoutePath.category}/${product.category.slug}`}
+                  className="touch-target transition-colors hover:text-foreground"
+                >
+                  {product.category.title}
+                </Link>
+              </li>
+            ) : null}
+          </ol>
+        </nav>
+        <h1
+          dir="auto"
+          className="text-start text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-[1.1] font-extrabold tracking-tight wrap-break-word text-balance"
+        >
+          {product.title}
+        </h1>
+        <div className="mt-3 text-2xl font-bold" data-price>
+          {purchase.variants.length > 0 ? (
+            <Price
+              highestAmount={purchase.priceRange.max}
+              lowestAmount={purchase.priceRange.min}
+            />
+          ) : (
+            <Price amount={purchase.price} />
+          )}
         </div>
       </div>
 
-      <div
-        className={
-          product.purchase_section.variants.length
-            ? "min-h-[12rem]"
-            : "min-h-[3rem]"
-        }
-      >
-        <ProductPurchaseSection product={product.purchase_section} />
+      <div className={purchase.variants.length ? "min-h-56" : "min-h-14"}>
+        <LazyProductPurchaseSection product={purchase} />
       </div>
 
-      <div className="border-t pt-1 text-[1.125rem] leading-relaxed">
+      {product.description ? (
         <RichText
           data={product.description}
           enableGutter={false}
-          enableProse={false}
+          className="check-list mx-0 max-w-none border-t border-border pt-7 text-base [&_li]:my-2 [&_ul]:list-none [&_ul]:ps-0 sm:[&_ul]:ps-0"
         />
-      </div>
+      ) : null}
 
-      <Faq faqs={product.faqs} title={product.title} />
+      <Faq faqs={product.faqs} subject={product.title} />
     </div>
   );
 }

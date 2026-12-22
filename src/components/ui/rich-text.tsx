@@ -3,12 +3,11 @@ import {
   RichText as RichTextLexical,
 } from "@payloadcms/richtext-lexical/react";
 
-import type { DefaultTypedEditorState } from "@payloadcms/richtext-lexical";
-import type { HTMLAttributes } from "react";
-
 import appConfig from "@/lib/core/config";
 import { CollectionName, RoutePath } from "@/lib/core/types/types";
 import { cn } from "@/lib/core/util";
+import type { DefaultTypedEditorState } from "@payloadcms/richtext-lexical";
+import type { HTMLAttributes } from "react";
 
 const richTextLinkConverters = LinkJSXConverter({
   internalDocToHref: ({ linkNode }) => {
@@ -56,7 +55,7 @@ export default function RichText(props: Props) {
       })}
       disableIndent={disableIndent}
       className={cn(
-        "payload-richtext min-w-0 break-words [overflow-wrap:anywhere] [&_a]:break-words [&_iframe]:max-w-full [&_img]:h-auto [&_img]:max-w-full [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_ul]:my-4 [&_ul]:list-disc [&_ul]:ps-5 sm:[&_ul]:ps-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:ps-5 sm:[&_ol]:ps-6 [&_li]:my-1",
+        "payload-richtext min-w-0 wrap-break-word wrap-anywhere [&_a]:wrap-break-word [&_iframe]:max-w-full [&_img]:h-auto [&_img]:max-w-full [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_ul]:my-4 [&_ul]:list-disc [&_ul]:ps-5 sm:[&_ul]:ps-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:ps-5 sm:[&_ol]:ps-6 [&_li]:my-1",
         {
           container: enableGutter,
           "max-w-none": !enableGutter,

@@ -1,8 +1,7 @@
-import type { ContentBlock as ContentBlockProps } from "@/payload-types";
-
 import CmsLink from "@/components/shared/cms-link";
-import { RichText } from "@/components/ui";
+import RichText from "@/components/ui/rich-text";
 import { cn } from "@/lib/core/util";
+import type { ContentBlock as ContentBlockProps } from "@/payload-types";
 
 const columnClasses: Record<
   NonNullable<ContentBlockProps["columns"]>[number]["size"],
@@ -20,7 +19,7 @@ export default function ContentBlock({ columns }: ContentBlockProps) {
   return (
     <section
       data-block-type="content"
-      className="grid min-w-0 grid-cols-12 gap-6 md:gap-8"
+      className="grid min-w-0 grid-cols-12 gap-x-8 gap-y-6"
     >
       {columns.map((column, index) => (
         <div
@@ -35,7 +34,7 @@ export default function ContentBlock({ columns }: ContentBlockProps) {
               data={column.richText}
               disableIndent
               enableGutter={false}
-              className="max-w-none"
+              className="section-intro check-list max-w-none [&_li]:my-2.5 [&_ul]:list-none [&_ul]:ps-0 sm:[&_ul]:ps-0 md:[&_ul]:grid md:[&_ul]:grid-cols-2 md:[&_ul]:gap-x-10"
             />
           ) : null}
 
@@ -43,7 +42,7 @@ export default function ContentBlock({ columns }: ContentBlockProps) {
             <div className="min-w-0">
               <CmsLink
                 link={column.link}
-                className="h-auto max-w-full whitespace-normal break-words py-2 text-center"
+                className="h-auto min-h-11 max-w-full whitespace-normal py-2.5 text-center"
               />
             </div>
           ) : null}

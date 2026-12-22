@@ -1,9 +1,8 @@
-import type { ResolvedArchiveBlock } from "@/lib/core/types/types";
-
 import GridOrAutoScroll from "@/components/shared/grid-or-auto-scroll";
-import { RichText } from "@/components/ui";
+import RichText from "@/components/ui/rich-text";
 import { RoutePath } from "@/lib/core/types/types";
 import { cn } from "@/lib/core/util";
+import type { ResolvedArchiveBlock } from "@/lib/core/types/types";
 
 type ArchiveBlockProps = Pick<ResolvedArchiveBlock, "items"> &
   Partial<
@@ -31,10 +30,8 @@ export default function ArchiveBlock({
           disableIndent
           enableGutter={false}
           className={cn(
-            "mb-8",
-            introAlignment === "center"
-              ? "mx-auto max-w-3xl text-center"
-              : "max-w-none",
+            "section-intro mb-8 sm:mb-10",
+            introAlignment === "center" ? "mx-auto max-w-3xl text-center" : "",
           )}
         />
       ) : null}

@@ -7,19 +7,6 @@ html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-body,
-button,
-input,
-textarea,
-select,
-p,
-span,
-div,
-a,
-label {
-  font-size: calc(1em * var(--font-scale-factor)) !important;
-}
-
 html.font-size-90 {
   --font-scale-factor: 0.9;
 }
@@ -44,6 +31,17 @@ html.invert {
 }
 html.grayscale {
   filter: grayscale(100%);
+}
+html.grayscale.invert {
+  filter: grayscale(100%) invert(100%);
+}
+
+html.no-motion *,
+html.no-motion *::before,
+html.no-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }
 
 html.readable-font,
@@ -71,20 +69,18 @@ html.underline-links [data-link="true"] {
   text-decoration: underline !important;
 }
 
+/* Black and yellow, in both themes. */
 html.high-contrast {
-  --category-hover-bg: #333 !important;
-  --category-active-bg: #444 !important;
-  --color-bg: #000 !important;
-  --color-text-strong: #ff0 !important;
-  --color-border: #ff0 !important;
-  --color-chip: #000 !important;
+  --hc-bg: oklch(0% 0 0deg);
+  --hc-fg: oklch(96.8% 0.211 109.8deg);
+  --border: var(--hc-fg) !important;
 }
 
 html.high-contrast,
 html.high-contrast body,
 html.high-contrast main {
-  background-color: var(--color-bg) !important;
-  color: var(--color-text-strong) !important;
+  background-color: var(--hc-bg) !important;
+  color: var(--hc-fg) !important;
 }
 
 html.high-contrast
@@ -107,23 +103,24 @@ html.high-contrast
     button,
     label
   ) {
-  color: var(--color-text-strong) !important;
+  color: var(--hc-fg) !important;
 }
 
-html.high-contrast [class*="bg-"] {
-  background-color: var(--color-bg) !important;
+html.high-contrast [class*="bg-"],
+html.high-contrast :is(.icon-button, .side-sheet, .search-dialog) {
+  background-color: var(--hc-bg) !important;
 }
 html.high-contrast .border {
-  border-color: var(--color-border) !important;
+  border-color: var(--hc-fg) !important;
 }
 
 html.high-contrast :is(button, input, textarea, select) {
-  background-color: var(--color-bg) !important;
-  color: var(--color-text-strong) !important;
-  border-color: var(--color-border) !important;
+  background-color: var(--hc-bg) !important;
+  color: var(--hc-fg) !important;
+  border-color: var(--hc-fg) !important;
 }
 
 html.high-contrast img {
-  border: 2px solid var(--color-border) !important;
+  border: 2px solid var(--hc-fg) !important;
   border-radius: 4px;
 }

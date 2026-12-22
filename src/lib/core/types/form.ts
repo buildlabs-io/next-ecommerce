@@ -1,9 +1,7 @@
 import type { Order, Review } from "@/lib/core/types/payload-types";
+import type { ButtonVariant } from "@/lib/styles/button-styles";
 import type { ComponentProps } from "react";
 import type { DefaultValues, FieldValues, Path } from "react-hook-form";
-
-type FormButtonVariant =
-  "default" | "outline" | "secondary" | "ghost" | "nav" | "select";
 
 type FormValidation = {
   requiredKey?: string;
@@ -59,13 +57,13 @@ export type FormConfig<T extends FieldValues> = {
   errorClassName?: string;
   cancel?: {
     labelKey: string;
-    variant?: FormButtonVariant;
+    variant?: ButtonVariant;
   };
   submit: {
     labelKey: string;
     submittingLabelKey: string;
     eventName?: string;
-    variant?: FormButtonVariant;
+    variant?: ButtonVariant;
   };
 };
 
@@ -116,8 +114,9 @@ export const checkoutFormConfig: FormConfig<CheckoutFormData> = {
   successMessageKey: "submit.success",
   fallbackErrorMessageKey: "submit.failed",
   className:
-    "mx-auto flex w-full max-w-md flex-col gap-4 rounded-lg border p-6",
-  fieldsClassName: "flex flex-col gap-4",
+    "flex w-full flex-col gap-6 rounded-3xl border border-border p-6 sm:p-8",
+  fieldsClassName: "flex flex-col gap-5",
+  actionsClassName: "mx-0 grid",
   errorClassName: "mt-2",
   submit: {
     labelKey: "submit.sendOrder",
@@ -138,9 +137,6 @@ export type ReviewFormData = Pick<
   "authorName" | "authorEmail" | "title" | "body" | "rating"
 >;
 
-const reviewInputClassName =
-  "border-border bg-background text-foreground placeholder:text-foreground/50 focus-visible:ring-ring/30";
-
 export const reviewFormConfig: FormConfig<ReviewFormData> = {
   translationNamespace: "review_form",
   defaultValues: {
@@ -157,7 +153,6 @@ export const reviewFormConfig: FormConfig<ReviewFormData> = {
       inputProps: {
         type: "text",
         autoComplete: "name",
-        className: reviewInputClassName,
       },
       validation: {
         requiredKey: "fields.authorName.required",
@@ -171,7 +166,6 @@ export const reviewFormConfig: FormConfig<ReviewFormData> = {
       inputProps: {
         type: "email",
         autoComplete: "email",
-        className: reviewInputClassName,
       },
       validation: {
         pattern: {
@@ -188,7 +182,6 @@ export const reviewFormConfig: FormConfig<ReviewFormData> = {
       inputProps: {
         type: "text",
         autoComplete: "off",
-        className: reviewInputClassName,
       },
       validation: {
         requiredKey: "fields.title.required",
@@ -209,10 +202,6 @@ export const reviewFormConfig: FormConfig<ReviewFormData> = {
       kind: "textarea",
       labelKey: "fields.body.label",
       className: "sm:col-span-2",
-      textareaProps: {
-        className:
-          "border-border bg-background text-foreground placeholder:text-foreground/50 focus:ring-ring/30 mt-2 min-h-[8rem] w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-2",
-      },
       validation: {
         requiredKey: "fields.body.required",
         minLength: { value: 10, messageKey: "validation.too_short" },
@@ -222,8 +211,8 @@ export const reviewFormConfig: FormConfig<ReviewFormData> = {
   ],
   successMessageKey: "toast_success",
   fallbackErrorMessageKey: "toast_failed",
-  className: "flex flex-col gap-4 p-6",
-  fieldsClassName: "grid grid-cols-1 gap-4 sm:grid-cols-2",
+  className: "flex flex-col gap-5 p-6",
+  fieldsClassName: "grid grid-cols-1 gap-5 sm:grid-cols-2",
   actionsClassName: "flex items-center justify-end gap-3 pt-2",
   errorClassName: "pt-2",
   cancel: {

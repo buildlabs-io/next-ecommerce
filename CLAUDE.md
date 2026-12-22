@@ -24,10 +24,10 @@ pnpm generate:types   # Regenerate Payload TypeScript types → src/lib/core/typ
 - **Payload CMS 3** — headless CMS, REST API, admin UI at `/admin`
 - **PostgreSQL** via `@payloadcms/db-postgres`
 - **Vercel Blob** for media storage (prefix: `payload_ecommerce`)
-- **Tailwind CSS 4** + **Radix UI** primitives + **class-variance-authority**
+- **Tailwind CSS 4** + **Radix UI** label + **Lucide** icons (`lucide-react`)
 - **next-intl** for i18n
 - **Playwright** for E2E tests
-- **pnpm** as package manager (Node >= 22)
+- **pnpm** as package manager (Node 26)
 
 ## Architecture
 
@@ -71,11 +71,20 @@ All data fetching uses Next.js `unstable_cache` with tags for ISR invalidation. 
 - `EMAIL_*` — Brevo SMTP credentials
 - `CALLMEBOT_API_KEY` / `WHATSAPP_NUMBER` — WhatsApp order notifications
 
+### Header and Client Code
+
+- The header (`components/layout/header.tsx`) is rendered on the server. `header-client.tsx` is its one client boundary: the current-page mark, the mobile menu, the theme button, the accessibility panel, the admin bar, the search dialog, and the cart count and drawer. Its controls are server HTML with `data-*` hooks (`data-menu-open`, `data-search-open`, `data-cart-open`, `data-theme-toggle`, `data-a11y-*`); `openCart()` in `lib/core/util.ts` opens the cart from anywhere.
+- The search dialog and the cart drawer are native `<dialog>` elements in `header-panels.tsx`, downloaded together on the first opening of either. Search asks `/api/products` as the visitor types; no product list is sent with the page.
+- The admin bar loads only where an admin signed in: `Users` sets a readable `payload-editor` cookie on admin sign-in and clears it on sign-out.
+- Client components get only the `general`, `cart`, `checkout`, `product` and `review_form` messages (`lib/providers/intl.tsx`); the admin gets `admin`.
+
 ### Styling Conventions
 
-- Dark mode via `[data-theme="dark"]` selector (not `dark:` class)
-- CSS variable-based colors and radius
-- Dynamic Tailwind classes from rich text are safelisted in `tailwind.config.mjs`
+- Dark mode via `[data-theme="dark"]` selector (not `dark:` class). An element with `data-theme="dark"` is dark in both themes (the hero, the call-to-action panel).
+- All colors are tokens in `src/lib/styles/globals.css` (ink and signal red); use `bg-card`, `text-muted-foreground`, `text-brand` and so on, not raw Tailwind colors.
+- Buttons: `buttonClassName` in `src/lib/styles/button-styles.ts`; headings: the `page-title` and `section-title` utilities.
+- Font: Rubik, self-hosted in `src/lib/styles/fonts/`.
+- Images stay `unoptimized` (see `next.config.ts`).
 - Shared utility: `cn()` from `clsx` + `tailwind-merge`
 
 ### Orders & Notifications

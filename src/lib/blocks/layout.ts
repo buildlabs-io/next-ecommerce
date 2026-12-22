@@ -1,7 +1,6 @@
-import type { Block, Field } from "payload";
-
 import { ContentBlock } from "@/lib/blocks/config";
 import { linkField } from "@/lib/collections/base-fields";
+import type { Block, Field } from "payload";
 
 export const FooterNavBlock: Block = {
   slug: "footerNav",

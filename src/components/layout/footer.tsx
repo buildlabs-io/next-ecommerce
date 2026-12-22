@@ -1,17 +1,21 @@
+import RenderBlocks from "@/components/blocks/render-blocks";
+import appConfig from "@/lib/core/config";
 import type { SiteSetting } from "@/payload-types";
 
-import RenderBlocks from "@/components/blocks/render-blocks";
-
 export default function Footer({ footer }: { footer: SiteSetting["footer"] }) {
-  if (!footer) return null;
-
   return (
-    <footer className="mt-auto px-4 py-8">
-      {footer.blocks?.length ? (
-        <div className="container grid grid-cols-2 gap-x-6 gap-y-8 border-t border-border pt-8 sm:grid-cols-3 md:grid-cols-4 [&>[data-block-type=content]]:col-span-full [&>[data-block-type=footerIcons]]:col-span-full">
-          <RenderBlocks blocks={footer.blocks} />
-        </div>
-      ) : null}
+    <footer className="mt-auto border-t border-border bg-card/60">
+      <div className="container pt-14 pb-8 lg:pt-16">
+        {footer?.blocks?.length ? (
+          <div className="site-footer">
+            <RenderBlocks blocks={footer.blocks} />
+          </div>
+        ) : null}
+
+        <p className="mt-12 border-t border-border pt-6 text-sm text-muted-foreground">
+          © 2027 {appConfig.SITE_NAME}
+        </p>
+      </div>
     </footer>
   );
 }

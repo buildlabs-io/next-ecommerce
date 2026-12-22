@@ -1,7 +1,11 @@
+import appConfig from "@/lib/core/config";
+import { RoutePath } from "@/lib/core/types/types";
+import { getRevalidateTag, type UploadMedia } from "@/lib/core/util";
 import type {
   ArchiveEntriesOptions,
   ArchiveModel,
   ArchiveProductsOptions,
+  CombinedVariantData,
   DalStatic,
   ResolvedPage,
   ResolvedPageBlock,
@@ -12,11 +16,10 @@ import type {
   Page,
   Product,
   SeoMedia,
+  Variant,
+  VariantOption,
+  VariantType,
 } from "@/payload-types";
-
-import appConfig from "@/lib/core/config";
-import { RoutePath } from "@/lib/core/types/types";
-import { getRevalidateTag, type UploadMedia } from "@/lib/core/util";
 
 type FetchApiOptions = {
   tag?: string;
@@ -40,6 +43,47 @@ type ArchiveResolver = Pick<
   DalStatic,
   "queryArchiveProducts" | "queryArchivePages" | "queryArchiveCategories"
 >;
+
+/**
+ * Joins the three variant reads. Only options some variant uses are kept, as before the reads
+ * ran side by side; null when the product has nothing to choose from.
+ */
+export const combineVariantData = (
+  variants: Variant[],
+  options: VariantOption[],
+  variantTypes: VariantType[],
+): CombinedVariantData => {
+  const usedOptionIds = new Set(
+    variants.flatMap((variant) => variant.options ?? []).map(String),
+  );
+  const usedOptions = options.filter((option) =>
+    usedOptionIds.has(String(option.id)),
+  );
+
+  if (!variants.length || !usedOptions.length || !variantTypes.length) {
+    return null;
+  }
+
+  return {
+    variants,
+    options: usedOptions,
+    variantTypes,
+  } as CombinedVariantData;
+};
+
+/** The related products, from the cached product list (newest first, as that list is). */
+export const pickRelatedProducts = async (
+  ids: Array<number | { id: number }> | null | undefined,
+  loadAll: () => Promise<Product[]>,
+): Promise<Product[]> => {
+  if (!ids?.length) return [];
+
+  const wanted = new Set(
+    ids.map((entry) => (typeof entry === "object" ? entry.id : entry)),
+  );
+
+  return (await loadAll()).filter((product) => wanted.has(product.id));
+};
 
 export default class BaseDal {
   private static buildApiUrl(

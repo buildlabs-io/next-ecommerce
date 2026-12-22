@@ -1,13 +1,12 @@
 import { addDataAndFileToRequest } from "payload";
 
-import type { Endpoint } from "payload";
-
 import { stripeConfig } from "@/lib/stripe/config";
 import {
   STRIPE_CURRENCY,
   getStripeClient,
   toStripeAmount,
 } from "@/lib/stripe/server";
+import type { Endpoint } from "payload";
 
 type CreatePaymentIntentBody = {
   cartId?: number | string;

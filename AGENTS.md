@@ -10,7 +10,7 @@
 ## Project overview
 
 - This is a pnpm monorepository-style application package using Next.js 16 App Router, React 19, Payload CMS 3, PostgreSQL, TypeScript, and Tailwind CSS 4.
-- Use Node 24 and pnpm 10 or newer, as declared in `package.json`.
+- Use Node 26 and pnpm 10 or newer, as declared in `package.json`.
 - `src/app/(app)/` contains the public storefront. `src/app/(payload)/` contains Payload Admin and API routes.
 - Payload collection and global schemas live in `src/lib/collections/`; the central config is `src/payload.config.ts`.
 - CMS block schemas live in `src/lib/blocks/`; their frontend renderers live in `src/components/blocks/`.
@@ -26,6 +26,8 @@
 - Payload relationships and uploads may be either an ID or a populated object. Handle both shapes or resolve the relation at the DAL boundary.
 - Preserve draft/live-preview and cache-tag behavior when changing queries or routes.
 - Keep user-facing strings compatible with the configured locale and RTL layout.
+- The header is rendered on the server; `src/components/layout/header-client.tsx` is its only client boundary. Add header behavior there, through `data-*` hooks on server HTML, not by making the header a client component.
+- Use the color tokens and button styles from `src/lib/styles/` and Lucide icons; do not add raw Tailwind colors or another icon package.
 - Do not add or upgrade dependencies unless the task requires it; explain the reason when doing so.
 
 ## Generated files
@@ -48,3 +50,21 @@
 - `pnpm seed` calls a fresh database migration before seeding, and `pnpm reset` also recreates the database. Never run either command without explicit user approval.
 - Never delete uploaded media or change production-like external services unless the user explicitly requests it and the exact target has been verified.
 - Do not expose values from `.env` or other secrets in logs, patches, or responses.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

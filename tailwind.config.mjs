@@ -1,37 +1,44 @@
-import plugin from "tailwindcss/plugin";
-import typography from "@tailwindcss/typography";
-
 /** @type {import('tailwindcss').Config} */
-export default {
-  content: [
-    "./app/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./src/**/*.{ts,tsx}",
-  ],
-
-  darkMode: ["selector", '[data-theme="dark"]'],
-
+const config = {
   theme: {
     extend: {
-      colors: {
-        background: "oklch(var(--background) / <alpha-value>)",
-        foreground: "oklch(var(--foreground) / <alpha-value>)",
-        border: "oklch(var(--border) / <alpha-value>)",
-        ring: "oklch(var(--ring) / <alpha-value>)",
-        success: "oklch(var(--success) / <alpha-value>)",
-        warning: "oklch(var(--warning) / <alpha-value>)",
-        error: "oklch(var(--error) / <alpha-value>)",
-      },
+      typography: () => ({
+        DEFAULT: {
+          css: [
+            {
+              // Width comes from the layout or the component, never from prose.
+              maxWidth: "none",
+              "--tw-prose-body": "var(--foreground)",
+              "--tw-prose-headings": "var(--foreground)",
+              // Dark mode too: the theme sets every color.
+              "--tw-prose-invert-headings": "var(--foreground)",
+              "--tw-prose-invert-bold": "var(--foreground)",
+              "--tw-prose-invert-links": "var(--foreground)",
+              h1: {
+                fontWeight: 700,
+                letterSpacing: "-0.02em",
+                lineHeight: 1.1,
+                marginBottom: "0.35em",
+                textWrap: "balance",
+              },
+            },
+          ],
+        },
+        md: {
+          css: [
+            {
+              h1: {
+                fontSize: "3.5rem",
+              },
+              h2: {
+                fontSize: "1.5rem",
+              },
+            },
+          ],
+        },
+      }),
     },
   },
-
-  plugins: [
-    typography,
-    plugin(({ matchUtilities, theme }) => {
-      matchUtilities(
-        { "animation-delay": (value) => ({ animationDelay: value }) },
-        { values: theme("transitionDelay") },
-      );
-    }),
-  ],
 };
+
+export default config;

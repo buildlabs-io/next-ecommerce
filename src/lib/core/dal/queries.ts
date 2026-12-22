@@ -1,8 +1,27 @@
-import configPromise from "@payload-config";
 import { unstable_cache } from "next/cache";
 import { draftMode } from "next/headers";
 import { getPayload as initPayload, type PayloadRequest } from "payload";
 
+import {
+  buildProductPurchaseSectionData,
+  getPrimaryCategory,
+} from "@/lib/core/adapter";
+import BaseDal, {
+  combineVariantData,
+  pickRelatedProducts,
+} from "@/lib/core/dal/base-dal";
+import {
+  type CategoryDetail,
+  type SitemapData,
+  type SitemapItem,
+  AppConst,
+  CollectionName,
+  type CombinedVariantData,
+  type ProductSinglePage,
+  type ResolvedPage,
+} from "@/lib/core/types/types";
+import { getRevalidateTag } from "@/lib/core/util";
+import configPromise from "@payload-config";
 import type {
   Category,
   Page,
@@ -15,20 +34,6 @@ import type {
   VariantOption,
   VariantType,
 } from "@/lib/core/types/payload-types";
-
-import { buildProductPurchaseSectionData } from "@/lib/core/adapter";
-import BaseDal from "@/lib/core/dal/base-dal";
-import {
-  type CategoryDetail,
-  type SitemapData,
-  type SitemapItem,
-  AppConst,
-  CollectionName,
-  type CombinedVariantData,
-  type ProductSinglePage,
-  type ResolvedPage,
-} from "@/lib/core/types/types";
-import { getRevalidateTag } from "@/lib/core/util";
 
 type PayloadInstance = Awaited<ReturnType<typeof initPayload>>;
 type PayloadFindArgs = Parameters<PayloadInstance["find"]>[0];
@@ -168,99 +173,78 @@ export default class Queries extends BaseDal {
     return docs[0] ?? null;
   }
 
+  /**
+   * Variants, their options and the variant types, keyed off the product alone, so the three
+   * reads run at once instead of each waiting for the one before.
+   */
   private static async queryCombinedVariantData(
-    productId: number,
+    product: Pick<Product, "id" | "variantTypes">,
     tag: string,
+    draft: boolean,
   ): Promise<CombinedVariantData> {
-    const { isEnabled: draft } = await draftMode();
+    const typeIds = (product.variantTypes ?? []).map((type) =>
+      String(typeof type === "object" ? type.id : type),
+    );
 
-    const variants = await Queries.runPayloadFind<Variant>({
-      collection: "variants",
-      tag,
-      cache: !draft,
-      params: {
-        depth: 0,
-        limit: 500,
-        pagination: false,
-        where: {
-          and: [
-            { product: { equals: productId } },
-            // ...(draft ? [] : [{ _status: { equals: "published" } }]),
-          ],
-        },
-        select: {
-          inventory: true,
-          priceInUSD: true,
-          priceInUSDEnabled: true,
-          originalPriceInUSD: true,
-          options: true,
-        },
-      },
-    });
-    if (!variants.length) {
+    if (!typeIds.length) {
       return null;
     }
 
-    const optionIds = [
-      ...new Set(variants.flatMap((variant) => variant.options).map(String)),
-    ];
-
-    const options = await Queries.runPayloadFind<VariantOption>({
-      collection: "variantOptions",
-      tag,
-      cache: !draft,
-      params: {
-        depth: 0,
-        limit: 500,
-        pagination: false,
-        where: {
-          id: { in: optionIds },
+    const [variants, options, variantTypes] = await Promise.all([
+      Queries.runPayloadFind<Variant>({
+        collection: "variants",
+        tag,
+        cache: !draft,
+        params: {
+          depth: 0,
+          limit: 500,
+          pagination: false,
+          where: { product: { equals: product.id } },
+          select: {
+            inventory: true,
+            priceInUSD: true,
+            priceInUSDEnabled: true,
+            originalPriceInUSD: true,
+            options: true,
+          },
         },
-        select: {
-          _variantOptions_options_order: true,
-          label: true,
-          swatch: true,
-          variantType: true,
-          value: true,
+      }),
+      Queries.runPayloadFind<VariantOption>({
+        collection: "variantOptions",
+        tag,
+        cache: !draft,
+        params: {
+          depth: 0,
+          limit: 500,
+          pagination: false,
+          where: { variantType: { in: typeIds } },
+          select: {
+            _variantOptions_options_order: true,
+            label: true,
+            swatch: true,
+            variantType: true,
+            value: true,
+          },
         },
-      },
-    });
-
-    if (!options.length) {
-      return null;
-    }
-
-    const typeIds = [
-      ...new Set(options.map((option) => String(option.variantType))),
-    ];
-
-    const variantTypes = await Queries.runPayloadFind<VariantType>({
-      collection: "variantTypes",
-      tag,
-      cache: !draft,
-      params: {
-        depth: 0,
-        limit: 200,
-        pagination: false,
-        where: {
-          id: { in: typeIds },
+      }),
+      Queries.runPayloadFind<VariantType>({
+        collection: "variantTypes",
+        tag,
+        cache: !draft,
+        params: {
+          depth: 0,
+          limit: 200,
+          pagination: false,
+          where: { id: { in: typeIds } },
+          select: {
+            label: true,
+            selectorStyle: true,
+          },
         },
-        select: {
-          label: true,
-          selectorStyle: true,
-        },
-      },
-    });
+      }),
+    ]);
 
-    if (!variantTypes.length) {
-      return null;
-    }
-
-    return {
-      variants,
-      variantTypes,
-      options,
-    } as CombinedVariantData;
+    return combineVariantData(variants, options, variantTypes);
   }
 
   static async queryAllProducts(): Promise<Product[]> {
@@ -304,6 +288,33 @@ export default class Queries extends BaseDal {
     );
   }
 
+  private static async queryRelatedProducts(
+    productId: number,
+    tag: string,
+    draft: boolean,
+  ): Promise<Product[]> {
+    const [doc] = await Queries.runPayloadFind<{
+      relatedProducts?: number[];
+    }>({
+      collection: CollectionName.products,
+      tag,
+      cache: !draft,
+      params: {
+        depth: 0,
+        draft,
+        overrideAccess: draft,
+        limit: 1,
+        pagination: false,
+        where: { id: { equals: productId } },
+        select: { relatedProducts: true },
+      },
+    });
+
+    return pickRelatedProducts(doc?.relatedProducts, () =>
+      Queries.queryAllProducts(),
+    );
+  }
+
   static async queryProductBySlug(
     slug: string,
   ): Promise<ProductSinglePage | null> {
@@ -324,6 +335,7 @@ export default class Queries extends BaseDal {
         reviews: true,
         enableVariants: true,
         variantTypes: true,
+        categories: true,
       },
     );
 
@@ -334,42 +346,13 @@ export default class Queries extends BaseDal {
     const tag = `${CollectionName.products}-${slug}`;
     const { isEnabled: draft } = await draftMode();
 
-    const relatedProductIds =
-      (
-        await Queries.runPayloadFind<{ relatedProducts?: number[] }>({
-          collection: CollectionName.products,
-          tag,
-          cache: !draft,
-          params: {
-            depth: 0,
-            draft,
-            overrideAccess: draft,
-            limit: 1,
-            pagination: false,
-            where: {
-              id: {
-                equals: product.id,
-              },
-            },
-            select: {
-              relatedProducts: true,
-            },
-          },
-        })
-      )[0]?.relatedProducts ?? [];
-
-    let relatedProducts: Product[] = [];
-
-    if (relatedProductIds.length) {
-      const allProducts = await Queries.queryAllProducts();
-      relatedProducts = allProducts.filter((relatedProduct) =>
-        relatedProductIds.includes(relatedProduct.id),
-      );
-    }
-
-    const combined = product.enableVariants
-      ? await Queries.queryCombinedVariantData(product.id, tag)
-      : null;
+    // Related products and variant data both need only the product: read them side by side.
+    const [relatedProducts, combined] = await Promise.all([
+      Queries.queryRelatedProducts(product.id, tag, draft),
+      product.enableVariants
+        ? Queries.queryCombinedVariantData(product, tag, draft)
+        : null,
+    ]);
 
     return {
       id: product.id,
@@ -381,6 +364,7 @@ export default class Queries extends BaseDal {
       faqs: product.faqs,
       relatedProducts,
       reviews: product.reviews?.docs as Review[],
+      category: getPrimaryCategory(product.categories),
       purchase_section: buildProductPurchaseSectionData(product, combined),
     };
   }

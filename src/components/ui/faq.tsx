@@ -1,54 +1,53 @@
+import { Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { FiMinus, FiPlus } from "react-icons/fi";
-
-import type { FaqItem } from "@/lib/core/types/types";
 
 import { JsonLd } from "@/components/shared/elements-ssr";
 import { cn } from "@/lib/core/util";
 import { generateJsonLdFaq } from "@/lib/seo/jsonld";
+import type { FaqItem } from "@/lib/core/types/types";
+
+/**
+ * Questions that open in place, with their FAQ structured data.
+ * `subject` names what they are about (a product, a category) in that data; the heading is `heading` or "FAQ".
+ */
 export default async function Faq({
   faqs,
-  title,
+  subject,
+  heading,
   className,
 }: {
   faqs?: FaqItem[] | null;
-  title: string;
+  subject: string;
+  heading?: string | null;
   className?: string;
 }) {
   if (!faqs?.length) return null;
   const t = await getTranslations("general");
+  const title = heading || t("faq");
+  const headingId = `faq-${String(subject).replace(/[^\p{L}\p{N}_-]/gu, "-")}`;
 
   return (
-    <>
-      <JsonLd data={generateJsonLdFaq(faqs, title)} />
-      <section
-        className={cn("min-w-0 w-full border-t", className)}
-        aria-label={t("faq")}
-      >
-        <div className="my-4">
-          <h3 className="faq-heading">{t("faq")}</h3>
-        </div>
-        <div className="flex flex-col gap-2 text-start">
-          {faqs.map((item, index) => (
-            <details key={index} className="faq-item group">
-              <summary className="faq-summary">
-                <div className="faq-icon relative">
-                  <FiPlus className="h-4 w-4 group-open:hidden" />
-                  <FiMinus className="hidden h-4 w-4 group-open:block" />
-                </div>
-
-                <span className="faq-question min-w-0 break-words">
-                  {item.question}
-                </span>
-              </summary>
-
-              <div className="faq-body break-words [overflow-wrap:anywhere]">
-                {item.answer}
-              </div>
-            </details>
-          ))}
-        </div>
-      </section>
-    </>
+    <section aria-labelledby={headingId} className={cn("min-w-0", className)}>
+      <JsonLd data={generateJsonLdFaq(faqs, subject)} />
+      <h2 id={headingId} className="mb-2 text-xl font-bold text-balance">
+        {title}
+      </h2>
+      <div className="divide-y divide-border border-b border-border">
+        {faqs.map((item, index) => (
+          <details key={index} className="faq-item group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4.5 font-semibold [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0 wrap-break-word">{item.question}</span>
+              <Plus
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
+              />
+            </summary>
+            <p className="pb-5 leading-relaxed wrap-break-word text-muted-foreground">
+              {item.answer}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }

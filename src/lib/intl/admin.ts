@@ -1,8 +1,7 @@
+import appConfig from "@/lib/core/config";
 import adminHe from "./admin.he.json";
 
 import type { Block, Config, Field, Plugin } from "payload";
-
-import appConfig from "@/lib/core/config";
 
 type EntityLabels = {
   plural: string;

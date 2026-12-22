@@ -1,8 +1,6 @@
-import { FaStar } from "react-icons/fa";
-
-import type { HTMLAttributes } from "react";
-
+import { Star } from "lucide-react";
 import { cn } from "@/lib/core/util";
+import type { HTMLAttributes, KeyboardEvent } from "react";
 
 type RatingProps = Omit<HTMLAttributes<HTMLDivElement>, "onChange"> & {
   value: number;
@@ -19,13 +17,40 @@ export default function Rating({
   className,
   ...props
 }: RatingProps) {
+  // A radio group: one tab stop, and the arrow keys move the choice (mirrored in RTL).
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const steps: Record<string, number> = {
+      ArrowUp: 1,
+      ArrowDown: -1,
+      ArrowLeft: rtl ? 1 : -1,
+      ArrowRight: rtl ? -1 : 1,
+    };
+    const next =
+      event.key === "Home"
+        ? 1
+        : event.key === "End"
+          ? max
+          : event.key in steps
+            ? Math.min(max, Math.max(1, (value || 0) + steps[event.key]))
+            : null;
+    if (next === null) return;
+
+    const radios =
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+    event.preventDefault();
+    onChange(next);
+    radios[next - 1]?.focus();
+  };
+
   return (
     <div
       role="radiogroup"
       className={cn("mt-2 flex items-center gap-3", className)}
+      onKeyDown={onKeyDown}
       {...props}
     >
-      <div className="flex items-center gap-1">
+      <div className="-ms-1.5 flex items-center">
         {Array.from({ length: max }).map((_, index) => {
           const option = index + 1;
           const active = option <= value;
@@ -37,15 +62,16 @@ export default function Rating({
               role="radio"
               aria-checked={option === value}
               aria-label={getAriaLabel(option)}
+              tabIndex={option === (value || 1) ? 0 : -1}
               onClick={() => onChange(option)}
-              className="transition"
+              className="flex size-11 items-center justify-center rounded-full transition-[scale] duration-150 ease-(--ease-out-strong) motion-safe:active:scale-90"
             >
-              <FaStar
+              <Star
                 className={cn(
-                  "h-6 w-6 transition",
+                  "size-7 transition-colors",
                   active
-                    ? "text-yellow-500"
-                    : "text-foreground/30 hover:text-foreground/60",
+                    ? "fill-foreground text-foreground"
+                    : "text-muted-foreground/45 hover:text-muted-foreground",
                 )}
               />
             </button>
@@ -53,7 +79,11 @@ export default function Rating({
         })}
       </div>
 
-      <div className="text-foreground/70 text-sm">
+      <div
+        aria-hidden="true"
+        dir="ltr"
+        className="text-sm text-muted-foreground tabular-nums"
+      >
         {value}/{max}
       </div>
     </div>

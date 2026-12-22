@@ -8,13 +8,12 @@
     "open_button": "כתיבת ביקורת",
     "title": "הוספת ביקורת",
     "subtitle": "שתפו את החוויה שלכם מהמוצר",
-    "close_button": "סגירה",
     "cancel_button": "ביטול",
     "submit_button": "שליחת ביקורת",
-    "submit_sending": "שולח...",
+    "submit_sending": "שולח…",
     "close_aria": "סגירת הדיאלוג",
     "toast_success": "תודה! הביקורת שלך נוספה.",
-    "toast_failed": "שליחת הביקורת נכשלה",
+    "toast_failed": "שליחת הביקורת נכשלה. בדקו את החיבור ונסו שוב.",
     "validation": {
       "too_short": "{field} קצר מדי (מינימום {min})",
       "too_long": "{field} ארוך מדי (מקסימום {max})"
@@ -50,23 +49,25 @@
     }
   },
   "product": {
-    "not_found": "לא נמצאו מוצרים.",
     "relatedProducts": "מוצרים קשורים",
     "customer_reviews": "ביקורות לקוחות",
+    "reviewsCount": "{count, plural, one {ביקורת אחת} other {# ביקורות}}",
+    "noReviews": "עדיין אין ביקורות. אפשר לכתוב את הראשונה.",
+    "ratingLabel": "דירוג {rating} מתוך 5",
 
     "stock": {
-      "onlyLeft": "נשארו רק {count} במלאי",
-      "inStock": "במלאי",
-      "outOfStock": "אזל מהמלאי"
+      "onlyLeft": "נשארו רק {count} במלאי"
     },
     "addToCart": {
       "share": "שתף",
-      "shareNotSupported": "שיתוף אינו נתמך במכשיר זה.",
+      "linkCopied": "הקישור הועתק",
       "button": "הוספה לסל",
       "chooseOptions": "יש לבחור אפשרויות",
       "soldOut": "אזל מהמלאי",
       "selectVariant": "אנא בחר דגם.",
-      "added": "המוצר נוסף לסל."
+      "added": "המוצר נוסף לסל.",
+      "adding": "מוסיף לסל…",
+      "addFailed": "לא הצלחנו להוסיף לסל. נסו שוב."
     }
   },
 
@@ -80,37 +81,73 @@
 
   "general": {
     "products": "מוצרים",
-    "search": "חיפוש...",
+    "search": "חיפוש…",
+    "searchPlaceholder": "חיפוש מוצרים…",
+    "resultsCount": "{count, plural, =0 {אין תוצאות} one {תוצאה אחת} other {# תוצאות}}",
+    "loading": "טוען…",
+    "mainNav": "ניווט ראשי",
+    "opensInNewTab": "(נפתח בכרטיסייה חדשה)",
     "noMatch": "לא נמצאו מוצרים",
+    "noMatchDescription": "נסו מילה אחרת, או את שם המותג.",
+    "latestProducts": "חדש בחנות",
+    "searchError": "החיפוש לא זמין כרגע",
+    "searchErrorDescription": "בדקו את החיבור לאינטרנט ונסו שוב בעוד רגע.",
+    "productsCount": "{count, plural, one {מוצר אחד} other {# מוצרים}}",
     "clear": "ניקוי חיפוש",
     "faq": "שאלות ותשובות",
 
     "toggle_theme": "שינוי מצב תצוגה",
-    "pageNotFound": "העמוד שחיפשת לא נמצא.",
+    "pageNotFound": "העמוד לא נמצא",
+    "pageNotFoundDescription": "ייתכן שהקישור שגוי או שהעמוד הוסר. אפשר לחזור לדף הבית או לחפש מוצר.",
     "goHome": "חזרה לדף הבית",
     "somethingWentWrongTitle": "אירעה שגיאה",
     "somethingWentWrongDescription": "אירעה תקלה בחנות. ייתכן שמדובר בבעיה זמנית. אנא נסה שוב.",
-    "tryAgain": "נסה שוב"
+    "pauseMotion": "עצירת התנועה",
+    "playMotion": "המשך התנועה",
+    "home": "דף הבית",
+    "breadcrumb": "נתיב ניווט",
+    "searchProducts": "חיפוש מוצרים",
+    "close": "סגירה",
+    "tryAgain": "נסה שוב",
+    "openMenu": "פתיחת תפריט",
+    "closeMenu": "סגירת תפריט",
+    "menu": "תפריט",
+    "skipToContent": "דילוג לתוכן"
   },
   "cart": {
     "title": "הסל שלי",
     "description": "נהלו את הסל שלכם כאן, הוסיפו פריטים לצפייה בסה\"כ.",
-    "emptyTitle": "הסל שלך ריק.",
+    "emptyTitle": "הסל שלך ריק",
+    "emptyDescription": "מוצרים שתוסיפו לסל יופיעו כאן.",
+    "itemsCount": "{count, plural, one {פריט אחד} other {# פריטים}}",
     "total": "סה\"כ",
-    "checkout": "המשך לתשלום"
+    "checkout": "המשך לתשלום",
+    "open": "פתיחת העגלה",
+    "close": "סגירת העגלה",
+    "remove": "הסרה מהעגלה",
+    "increase": "הוספת יחידה",
+    "decrease": "הפחתת יחידה",
+    "continueShopping": "להמשיך בקניות",
+    "quantity": "כמות:",
+    "removed": "{title} הוסר מהסל",
+    "undo": "ביטול"
   },
   "checkout": {
     "page": {
-      "emptyCart": "הסל שלך ריק.",
-      "continueShopping": "להמשיך בקניות?",
+      "emptyCart": "הסל שלך ריק",
+      "emptyCartDescription": "הוסיפו מוצרים לסל כדי להמשיך לתשלום.",
+      "continueShopping": "להמשיך בקניות",
       "title": "תשלום",
-      "orderReceived": "ההזמנה התקבלה.",
+      "orderReceived": "ההזמנה התקבלה",
+      "orderReceivedDescription": "תודה! אישור ההזמנה נשלח לאימייל שלך.",
       "orderId": "מספר הזמנה: {id}",
       "backToShop": "חזרה לחנות",
       "yourCart": "הסל שלך",
+      "details": "פרטים ליצירת קשר",
+      "quantity": "כמות: {count}",
       "total": "סה\"כ",
       "payment": {
-        "preparing": "מכין את התשלום...",
+        "preparing": "מכין את התשלום…",
         "failed": "התשלום נכשל. נסו שוב."
       }
     },
@@ -131,12 +168,12 @@
       }
     },
     "submit": {
-      "sending": "שולח...",
+      "sending": "שולח…",
       "sendOrder": "שלח הזמנה",
       "success": "ההזמנה נשלחה",
-      "failed": "ההזמנה נכשלה",
+      "failed": "ההזמנה לא נשלחה. בדקו את החיבור ונסו שוב.",
       "pay": "שלם עכשיו",
-      "paying": "מעבד את התשלום...",
+      "paying": "מעבד את התשלום…",
       "paid": "התשלום התקבל"
     }
   },
@@ -244,6 +281,9 @@
     "zoomOut": "הקטנת טקסט",
     "invert": "היפוך צבעים",
     "readableFont": "גופן קריא",
-    "reset": "איפוס"
+    "reset": "איפוס",
+    "close": "סגירה",
+    "textSize": "גודל טקסט",
+    "noMotion": "עצירת אנימציות"
   }
 }

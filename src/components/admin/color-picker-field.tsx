@@ -8,9 +8,8 @@ import {
 } from "@payloadcms/ui";
 import { useTranslations } from "next-intl";
 
-import type { TextFieldClientComponent } from "payload";
-
 import { withProviders } from "@/components/admin";
+import type { TextFieldClientComponent } from "payload";
 
 import "./color-picker-field.scss";
 

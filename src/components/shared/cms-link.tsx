@@ -1,12 +1,12 @@
 import Link from "next/link";
-
-import type { CallToActionBlock } from "@/payload-types";
-import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 import appConfig from "@/lib/core/config";
 import { RoutePath } from "@/lib/core/types/types";
 import { cn } from "@/lib/core/util";
 import { buttonClassName } from "@/lib/styles/button-styles";
+import type { CallToActionBlock } from "@/payload-types";
+import type { ReactNode } from "react";
 
 type LinkData = NonNullable<
   NonNullable<CallToActionBlock["links"]>[number]["link"]
@@ -41,32 +41,47 @@ export default function CmsLink({
 }: {
   link: LinkData;
   className?: string;
-  appearance?: "link";
+  /** "link": a small underlined text link; "plain": only the given classes; none: a button from the CMS settings. */
+  appearance?: "link" | "plain";
   children?: ReactNode;
 }) {
+  const t = useTranslations("general");
   const href = resolveHref(link);
   if (!href) return null;
 
   const newTabProps = link.newTab
     ? { target: "_blank", rel: "noopener noreferrer" }
     : {};
+  // A link that opens a new tab says so to screen readers, whose users would otherwise lose their place.
+  const newTabNote = link.newTab ? ` ${t("opensInNewTab")}` : "";
+  const ariaLabel = children ? `${link.label}${newTabNote}` : undefined;
+  const content = (
+    <>
+      {children ?? link.label}
+      {newTabNote && !children ? (
+        <span className="sr-only">{newTabNote}</span>
+      ) : null}
+    </>
+  );
   const classNames =
-    appearance === "link"
-      ? cn("inline-flex items-center text-sm hover:underline", className)
-      : buttonClassName({
-          variant: link.appearance === "outline" ? "outline" : "default",
-          className,
-        });
+    appearance === "plain"
+      ? className
+      : appearance === "link"
+        ? cn("inline-flex items-center text-sm hover:underline", className)
+        : buttonClassName({
+            variant: link.appearance === "outline" ? "outline" : "default",
+            className,
+          });
 
   if (!href.startsWith("/")) {
     return (
       <a
         href={href}
         className={classNames}
-        aria-label={children ? link.label : undefined}
+        aria-label={ariaLabel}
         {...newTabProps}
       >
-        {children ?? link.label}
+        {content}
       </a>
     );
   }
@@ -75,10 +90,10 @@ export default function CmsLink({
     <Link
       href={href}
       className={classNames}
-      aria-label={children ? link.label : undefined}
+      aria-label={ariaLabel}
       {...newTabProps}
     >
-      {children ?? link.label}
+      {content}
     </Link>
   );
 }

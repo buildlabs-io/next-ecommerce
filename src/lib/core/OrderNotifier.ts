@@ -1,10 +1,9 @@
-import type { Order, Product, SeoMedia } from "@/lib/core/types/payload-types";
-import type { Payload } from "payload";
-
 import appConfig from "@/lib/core/config";
 import { type OrderItem, CollectionName } from "@/lib/core/types/types";
 import { formatPrice, resolveMediaUrl } from "@/lib/core/util";
 import { messages } from "@/lib/intl/request";
+import type { Order, Product, SeoMedia } from "@/lib/core/types/payload-types";
+import type { Payload } from "payload";
 
 type EmailItem = {
   title: string;
@@ -18,9 +17,12 @@ type EmailItem = {
 export class OrderNotifier {
   constructor(private readonly payload: Payload) {}
 
+  // Independent, and each reports its own failure: both go out at once.
   async send(order: Order) {
-    await this.sendEmail(order);
-    await this.sendWhatsappAdmin(Number(order.id));
+    await Promise.all([
+      this.sendEmail(order),
+      this.sendWhatsappAdmin(Number(order.id)),
+    ]);
   }
 
   private async sendEmail(order: Order) {

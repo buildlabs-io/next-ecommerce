@@ -108,7 +108,7 @@ fbq('track', 'PageView');
             }}
           />
           <noscript>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {}
             <img
               alt=""
               height="1"
@@ -121,28 +121,4 @@ fbq('track', 'PageView');
       )}
     </>
   );
-};
-
-declare global {
-  interface Window {
-    fbq?: (...args: unknown[]) => void;
-    ttq?: { track: (name: string) => void };
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
-export const trackPixelEvent = (name: string) => {
-  if (process.env.NODE_ENV === "development") return;
-
-  if (typeof window.fbq === "function") {
-    window.fbq("trackCustom", name);
-  }
-
-  if (typeof window.ttq !== "undefined") {
-    window.ttq.track(name);
-  }
-
-  if (typeof window.gtag === "function") {
-    window.gtag("event", name);
-  }
 };

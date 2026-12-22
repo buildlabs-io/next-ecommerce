@@ -1,6 +1,25 @@
 import { unstable_cache } from "next/cache";
 import { draftMode } from "next/headers";
 
+import {
+  buildProductPurchaseSectionData,
+  getPrimaryCategory,
+} from "@/lib/core/adapter";
+import BaseDal, {
+  combineVariantData,
+  pickRelatedProducts,
+} from "@/lib/core/dal/base-dal";
+import {
+  type CategoryDetail,
+  type SitemapData,
+  type SitemapItem,
+  AppConst,
+  CollectionName,
+  type CombinedVariantData,
+  type ProductSinglePage,
+  type ResolvedPage,
+} from "@/lib/core/types/types";
+import { getRevalidateTag } from "@/lib/core/util";
 import type {
   Category,
   Page,
@@ -13,20 +32,6 @@ import type {
   VariantOption,
   VariantType,
 } from "@/lib/core/types/payload-types";
-
-import { buildProductPurchaseSectionData } from "@/lib/core/adapter";
-import BaseDal from "@/lib/core/dal/base-dal";
-import {
-  type CategoryDetail,
-  type SitemapData,
-  type SitemapItem,
-  AppConst,
-  CollectionName,
-  type CombinedVariantData,
-  type ProductSinglePage,
-  type ResolvedPage,
-} from "@/lib/core/types/types";
-import { getRevalidateTag } from "@/lib/core/util";
 
 export default class Api extends BaseDal {
   private static cache<T>(fn: () => Promise<T>, key: string, tag: string) {
@@ -75,89 +80,76 @@ export default class Api extends BaseDal {
     });
   }
 
+  /**
+   * Variants, their options and the variant types, keyed off the product alone, so the three
+   * reads run at once instead of each waiting for the one before.
+   */
   private static async queryCombinedVariantData(
-    productId: number,
+    product: Pick<Product, "id" | "variantTypes">,
     tag: string,
+    draft: boolean,
   ): Promise<CombinedVariantData> {
-    const { isEnabled: draft } = await draftMode();
+    const typeIds = (product.variantTypes ?? []).map((type) =>
+      String(typeof type === "object" ? type.id : type),
+    );
 
-    const variants = await Api.fetchApi<Variant[]>("variants", {
-      params: {
-        depth: 0,
-        limit: 100,
-        draft: draft ? "true" : undefined,
-        "where[and][0][product][equals]": productId,
-        ...(draft ? {} : { "where[and][1][_status][equals]": "published" }),
-      },
-      select: {
-        inventory: true,
-        priceInUSD: true,
-        priceInUSDEnabled: true,
-        originalPriceInUSD: true,
-        options: true,
-      },
-      expect: "docs",
-      ...(draft ? {} : { tag }),
-    });
-
-    if (!variants.length) {
+    if (!typeIds.length) {
       return null;
     }
 
-    const optionIds = [
-      ...new Set(
-        variants.flatMap((variant) => variant.options ?? []).map(String),
-      ),
-    ];
+    const cache = draft ? {} : { tag };
 
-    const options = await Api.fetchApi<VariantOption[]>("variantOptions", {
-      params: {
-        depth: 0,
-        limit: 200,
-        "where[id][in]": optionIds.join(","),
-      },
-      select: {
-        _variantOptions_options_order: true,
-        label: true,
-        swatch: true,
-        variantType: true,
-        value: true,
-      },
-      expect: "docs",
-      ...(draft ? {} : { tag }),
-    });
+    const [variants, options, variantTypes] = await Promise.all([
+      Api.fetchApi<Variant[]>("variants", {
+        params: {
+          depth: 0,
+          limit: 100,
+          draft: draft ? "true" : undefined,
+          "where[and][0][product][equals]": product.id,
+          ...(draft ? {} : { "where[and][1][_status][equals]": "published" }),
+        },
+        select: {
+          inventory: true,
+          priceInUSD: true,
+          priceInUSDEnabled: true,
+          originalPriceInUSD: true,
+          options: true,
+        },
+        expect: "docs",
+        ...cache,
+      }),
+      Api.fetchApi<VariantOption[]>("variantOptions", {
+        params: {
+          depth: 0,
+          limit: 200,
+          "where[variantType][in]": typeIds.join(","),
+        },
+        select: {
+          _variantOptions_options_order: true,
+          label: true,
+          swatch: true,
+          variantType: true,
+          value: true,
+        },
+        expect: "docs",
+        ...cache,
+      }),
+      Api.fetchApi<VariantType[]>("variantTypes", {
+        params: {
+          depth: 0,
+          limit: 200,
+          "where[id][in]": typeIds.join(","),
+        },
+        select: {
+          label: true,
+          selectorStyle: true,
+        },
+        expect: "docs",
+        ...cache,
+      }),
+    ]);
 
-    if (!options.length) {
-      return null;
-    }
-
-    const typeIds = [
-      ...new Set(options.map((option) => String(option.variantType))),
-    ];
-
-    const variantTypes = await Api.fetchApi<VariantType[]>("variantTypes", {
-      params: {
-        depth: 0,
-        limit: 200,
-        "where[id][in]": typeIds.join(","),
-      },
-      select: {
-        label: true,
-        selectorStyle: true,
-      },
-      expect: "docs",
-      ...(draft ? {} : { tag }),
-    });
-
-    if (!variantTypes.length) {
-      return null;
-    }
-
-    return {
-      variants,
-      options,
-      variantTypes,
-    } as CombinedVariantData;
+    return combineVariantData(variants, options, variantTypes);
   }
 
   static queryAllProducts(): Promise<Product[]> {
@@ -220,6 +212,7 @@ export default class Api extends BaseDal {
         reviews: true,
         enableVariants: true,
         variantTypes: true,
+        categories: true,
       },
     );
 
@@ -228,30 +221,23 @@ export default class Api extends BaseDal {
     }
 
     const tag = `${CollectionName.products}-${slug}`;
+    const { isEnabled: draft } = await draftMode();
 
-    const relatedProductDoc = await Api.queryBySlug<Product>(
-      CollectionName.products,
-      slug,
-      0,
-      {
-        relatedProducts: true,
-      },
-    );
+    // Related products and variant data both need only the product: read them side by side.
+    const [relatedProducts, combined] = await Promise.all([
+      Api.queryBySlug<Pick<Product, "relatedProducts">>(
+        CollectionName.products,
+        slug,
+        0,
+        { relatedProducts: true },
+      ).then((doc) =>
+        pickRelatedProducts(doc?.relatedProducts, () => Api.queryAllProducts()),
+      ),
+      product.enableVariants
+        ? Api.queryCombinedVariantData(product, tag, draft)
+        : null,
+    ]);
 
-    const relatedIds = (relatedProductDoc?.relatedProducts ?? []) as number[];
-
-    let relatedProducts: Product[] = [];
-
-    if (relatedIds.length) {
-      const allProducts = await Api.queryAllProducts();
-      relatedProducts = allProducts.filter((relatedProduct) =>
-        relatedIds.includes(relatedProduct.id),
-      );
-    }
-
-    const combined = product.enableVariants
-      ? await Api.queryCombinedVariantData(product.id, tag)
-      : null;
     return {
       id: product.id,
       title: product.title,
@@ -262,6 +248,7 @@ export default class Api extends BaseDal {
       faqs: product.faqs,
       relatedProducts,
       reviews: product.reviews?.docs as Review[],
+      category: getPrimaryCategory(product.categories),
       purchase_section: buildProductPurchaseSectionData(product, combined),
     };
   }

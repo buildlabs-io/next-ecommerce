@@ -1,9 +1,8 @@
 import { EcommerceProvider } from "@payloadcms/plugin-ecommerce/client/react";
 
-import type { ReactNode } from "react";
-
 import appConfig from "@/lib/core/config";
 import { IntlProvider } from "@/lib/providers/intl";
+import type { ReactNode } from "react";
 
 export default function Providers({ children }: { children: ReactNode }) {
   return (

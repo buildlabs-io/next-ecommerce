@@ -1,45 +1,397 @@
-@config "../../../tailwind.config.mjs";
-
 @import "tailwindcss";
-
-@import "./button.css";
-@import "./accessibility-bar.css";
-@import "./cart.css";
-@import "./faq.css";
+@import "./accessibility.css";
 @import "./gallery.css";
-
+@config "../../../tailwind.config.mjs";
 @plugin "@tailwindcss/typography";
 
-@layer utilities {
-  .layout-container {
-    @apply w-full mx-auto max-w-[86rem]  md:px-8;
+@custom-variant dark (&:is([data-theme='dark'] *));
+
+@theme {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 86rem;
+
+  /* The one gap between page sections. */
+  --spacing-section: clamp(3.5rem, 2.5rem + 3.5vw, 5.5rem);
+
+  --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --text-display--line-height: 1;
+  --text-title: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --text-title--line-height: 1.08;
+  --text-section: clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem);
+  --text-section--line-height: 1.12;
+}
+
+@utility section-title {
+  font-size: var(--text-section);
+  font-weight: 800;
+  line-height: var(--text-section--line-height);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+@utility page-title {
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: var(--text-title--line-height);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* A tap area of at least 44px around a smaller control or a text link, without moving anything. */
+@utility touch-target {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    inset-block: min(0px, calc((100% - 2.75rem) / 2));
+    inset-inline: min(0px, calc((100% - 2.75rem) / 2));
+    content: "";
   }
 }
 
-:root {
-  --background: 100% 0 0;
-  --foreground: 15% 0 0;
+@layer components {
+  .icon-button {
+    @apply relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,color,scale] duration-150 ease-(--ease-out-strong) motion-safe:active:scale-[0.94];
+  }
 
-  --border: 92% 0 0;
-  --ring: 70% 0 0;
+  @media (hover: hover) {
+    .icon-button:hover {
+      @apply bg-accent;
+    }
+  }
 
-  --success: 75% 0.16 150deg;
-  --warning: 82% 0.17 75deg;
-  --error: 70% 0.2 25deg;
+  /* The count on the cart button. */
+  .badge-count {
+    @apply pointer-events-none absolute -inset-e-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-bold text-brand-foreground tabular-nums ring-2 ring-background;
+  }
 
-  --radius: 0.625rem;
+  .sale-badge {
+    @apply rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-brand-foreground tabular-nums;
+  }
 }
 
-html[data-theme="dark"] {
-  --background: 15% 0 0;
-  --foreground: 98% 0 0;
+@layer utilities {
+  .container {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
 
-  --border: 26% 0 0;
-  --ring: 45% 0 0;
+  @variant md {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
 
-  --success: 55% 0.18 150deg;
-  --warning: 60% 0.18 75deg;
-  --error: 55% 0.22 25deg;
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+  }
+
+  .faq-item[open]::details-content {
+    block-size: auto;
+  }
+
+  /* A panel from the side: the mobile menu from the start edge, the cart from the end edge. */
+  .side-sheet {
+    @apply m-0 h-dvh max-h-none w-[min(24rem,90vw)] max-w-none flex-col overscroll-contain bg-background text-foreground open:flex;
+  }
+
+  .side-sheet.from-start {
+    --sheet-side: var(--start-side);
+
+    inset-inline: 0 auto;
+  }
+
+  .side-sheet.from-end {
+    --sheet-side: var(--end-side);
+
+    inset-inline: auto 0;
+  }
+
+  .search-dialog {
+    @apply mx-auto mt-[max(1rem,8dvh)] mb-auto max-h-[min(36rem,84dvh)] w-[min(40rem,calc(100vw-2rem))] max-w-none flex-col overflow-hidden rounded-3xl border border-border bg-popover text-popover-foreground shadow-2xl open:flex;
+  }
+
+  :is(.side-sheet, .search-dialog)::backdrop {
+    background: var(--scrim);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-item {
+      interpolate-size: allow-keywords;
+    }
+
+    .faq-item::details-content {
+      transition:
+        block-size 160ms var(--ease-out-strong),
+        content-visibility 160ms allow-discrete;
+    }
+
+    .faq-item[open]::details-content {
+      transition-duration: 220ms;
+    }
+
+    /* Panels arrive from their side and leave faster than they come. */
+    .side-sheet,
+    .search-dialog,
+    :is(.side-sheet, .search-dialog)::backdrop {
+      transition:
+        translate 160ms var(--ease-out-strong),
+        scale 160ms var(--ease-out-strong),
+        opacity 160ms var(--ease-out-strong),
+        overlay 160ms allow-discrete,
+        display 160ms allow-discrete;
+    }
+
+    :is(.side-sheet, .search-dialog)[open],
+    :is(.side-sheet, .search-dialog)[open]::backdrop {
+      transition-duration: 260ms;
+    }
+
+    .side-sheet:not([open]) {
+      translate: var(--sheet-side) 0;
+    }
+
+    .search-dialog:not([open]) {
+      opacity: 0;
+      scale: 0.97;
+    }
+
+    :is(.side-sheet, .search-dialog):not([open])::backdrop {
+      opacity: 0;
+    }
+
+    @starting-style {
+      .side-sheet[open] {
+        translate: var(--sheet-side) 0;
+      }
+
+      .search-dialog[open] {
+        opacity: 0;
+        scale: 0.97;
+      }
+
+      :is(.side-sheet, .search-dialog)[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .side-sheet,
+    .search-dialog,
+    :is(.side-sheet, .search-dialog)::backdrop {
+      transition:
+        opacity 160ms ease,
+        overlay 160ms allow-discrete,
+        display 160ms allow-discrete;
+    }
+
+    :is(.side-sheet, .search-dialog):not([open]),
+    :is(.side-sheet, .search-dialog):not([open])::backdrop {
+      opacity: 0;
+    }
+
+    @starting-style {
+      :is(.side-sheet, .search-dialog)[open],
+      :is(.side-sheet, .search-dialog)[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* Rich text headings in their roles: these beat the prose sizes. */
+  .hero-text h1 {
+    @apply page-title;
+  }
+
+  .hero-text.is-display h1 {
+    font-size: var(--text-display);
+    font-weight: 900;
+    line-height: var(--text-display--line-height);
+  }
+
+  .hero-text :is(p, li) {
+    @apply text-lg text-muted-foreground;
+  }
+
+  .hero-text a {
+    color: var(--foreground);
+  }
+
+  .section-intro h2 {
+    @apply section-title mt-0 mb-3;
+  }
+
+  .section-intro :is(p, li) {
+    @apply text-muted-foreground;
+  }
+
+  /* Lists in content get a check mark in the brand color instead of a dot. */
+  .check-list ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .check-list ul > li {
+    position: relative;
+    padding-inline-start: 1.875rem;
+  }
+
+  .check-list ul > li::before {
+    position: absolute;
+    inset-inline-start: 0;
+    width: 1.125rem;
+    height: 1lh;
+    background: var(--brand);
+    content: "";
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  /* Footer: the store text across the top, then links and contact icons. */
+  .site-footer {
+    @apply grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4;
+  }
+
+  .site-footer > [data-block-type="content"] {
+    @apply order-first col-span-full border-b border-border pb-10;
+  }
+
+  .site-footer .section-intro :is(h2, h3) {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .site-footer .section-intro p {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  /* The accessibility button moves up while the buy bar is showing. */
+  html:has([data-buy-bar][data-visible]) #accessibility {
+    @apply max-lg:bottom-24;
+  }
+
+  /* Nor does the bar cover a field or link that the keyboard moves to. */
+  html:has([data-buy-bar][data-visible]) {
+    @apply max-lg:scroll-pb-24;
+  }
+
+  .prose a {
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .html-embed :is(h1, h2, h3) {
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+}
+
+/* Ink and signal red. Product photos sit on a cool, near-white tile. */
+:root {
+  color-scheme: light;
+  --background: oklch(99.3% 0.002 250deg);
+  --foreground: oklch(19% 0.012 262deg);
+  --card: oklch(96.2% 0.004 250deg);
+  --popover: oklch(100% 0 0deg);
+  --popover-foreground: oklch(19% 0.012 262deg);
+  --primary: oklch(19% 0.012 262deg);
+  --primary-foreground: oklch(99% 0 0deg);
+  --brand: oklch(52% 0.2 25deg);
+  --brand-foreground: oklch(99% 0 0deg);
+  --secondary: oklch(95.4% 0.004 250deg);
+  --secondary-foreground: oklch(19% 0.012 262deg);
+  --muted: oklch(93% 0.005 250deg);
+  --muted-foreground: oklch(46% 0.014 262deg);
+  --accent: oklch(94.6% 0.005 250deg);
+  --accent-foreground: oklch(19% 0.012 262deg);
+  --destructive: oklch(52% 0.2 25deg);
+  --border: oklch(90.5% 0.005 255deg);
+  --input: oklch(68% 0.01 262deg);
+  --ring: oklch(52% 0.2 25deg);
+  --scrim: oklch(14% 0.01 262deg / 55%);
+  --radius: 1rem;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --success: oklch(85% 0.09 155deg);
+  --warning: oklch(90% 0.1 85deg);
+  --error: oklch(86% 0.07 25deg);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(14.5% 0.006 262deg);
+  --foreground: oklch(96.5% 0.003 250deg);
+  --card: oklch(20% 0.008 262deg);
+  --popover: oklch(18.5% 0.008 262deg);
+  --popover-foreground: oklch(96.5% 0.003 250deg);
+  --primary: oklch(96.5% 0.003 250deg);
+  --primary-foreground: oklch(17% 0.01 262deg);
+  --brand: oklch(68% 0.19 25deg);
+  --brand-foreground: oklch(15% 0.01 262deg);
+  --secondary: oklch(22% 0.008 262deg);
+  --secondary-foreground: oklch(96.5% 0.003 250deg);
+  --muted: oklch(25% 0.008 262deg);
+  --muted-foreground: oklch(74% 0.01 262deg);
+  --accent: oklch(23.5% 0.008 262deg);
+  --accent-foreground: oklch(96.5% 0.003 250deg);
+  --destructive: oklch(68% 0.19 25deg);
+  --border: oklch(28.5% 0.008 262deg);
+  --input: oklch(52% 0.01 262deg);
+  --ring: oklch(68% 0.19 25deg);
+  --scrim: oklch(5% 0 0deg / 65%);
+  --success: oklch(32% 0.07 155deg);
+  --warning: oklch(36% 0.07 85deg);
+  --error: oklch(36% 0.09 25deg);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --radius-md: calc(var(--radius) - 0.375rem);
+  --radius-lg: calc(var(--radius) - 0.25rem);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 0.25rem);
+  --radius-3xl: calc(var(--radius) + 0.75rem);
+}
+
+[dir="ltr"] {
+  --start-side: -100%;
+  --end-side: 100%;
+}
+
+[dir="rtl"] {
+  --start-side: 100%;
+  --end-side: -100%;
 }
 
 @layer base {
@@ -47,48 +399,48 @@ html[data-theme="dark"] {
     @apply border-border outline-ring/50;
   }
 
-  body {
-    @apply bg-background text-foreground min-h-[100vh] flex flex-col;
-    font-family:
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      Helvetica,
-      Arial,
-      sans-serif;
+  html {
+    accent-color: var(--brand);
+    scroll-padding-top: 6rem;
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-foreground);
   }
 
   a,
-  input,
   button,
-  textarea,
-  select {
-    @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-50;
+  summary,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  html[data-theme="dark"] a,
-  html[data-theme="dark"] input,
-  html[data-theme="dark"] button,
-  html[data-theme="dark"] textarea,
-  html[data-theme="dark"] select {
-    @apply focus-visible:ring-neutral-600 focus-visible:ring-offset-neutral-900;
+  body {
+    @apply flex min-h-dvh flex-col bg-background text-foreground antialiased;
+    font-family: var(--font-hebrew), var(--font-latin), system-ui, sans-serif;
   }
-}
 
-html {
-  opacity: 1;
-}
-html[data-theme="light"],
-html[data-theme="dark"] {
-  opacity: 1;
-}
+  /* Prices, counts and dates line up. */
+  time,
+  td,
+  [data-price] {
+    font-variant-numeric: tabular-nums;
+  }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  /* A dialog that is open keeps the page from scrolling behind it. */
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
 }

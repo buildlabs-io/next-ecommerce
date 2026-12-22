@@ -1,8 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
-import type { GalleryMedia } from "@/payload-types";
-
 import PhotoGallery from "@/components/shared/photo-gallery";
+import type { GalleryMedia } from "@/payload-types";
 
 type GalleryBlockProps = {
   id?: number | string | null;
@@ -30,6 +29,8 @@ export default async function GalleryBlock({
       id={id as string}
       images={galleryImages}
       selectImageLabel={t("select_image")}
+      fallbackAlt={title}
+      variant={variant}
     />
   );
 

@@ -1,13 +1,14 @@
-import type { Page } from "@/lib/core/types/payload-types";
-import type { Metadata } from "next";
-
 import appConfig from "@/lib/core/config";
 import { CollectionName, RoutePath } from "@/lib/core/types/types";
 import { resolveMediaUrl } from "@/lib/core/util";
+import type { Page } from "@/lib/core/types/payload-types";
+import type { Metadata } from "next";
 
 export const generateMetadataLayout = (): Metadata => {
   return {
     metadataBase: new URL(appConfig.BASE_URL),
+    // Pages set their own title; this one is for pages that have none, such as 404.
+    title: appConfig.SITE_NAME,
     openGraph: { siteName: appConfig.SITE_NAME },
     robots: {
       index: true,

@@ -1,7 +1,9 @@
-import type { Product } from "@/payload-types";
+import { getTranslations } from "next-intl/server";
 
 import ArchiveBlock from "@/components/blocks/archive";
-import { Faq, RichText } from "@/components/ui";
+import Faq from "@/components/ui/faq";
+import RichText from "@/components/ui/rich-text";
+import type { Product } from "@/payload-types";
 
 type Props = {
   title: string;
@@ -10,31 +12,40 @@ type Props = {
   faqs?: Product["faqs"];
 };
 
-export default function CategoryPage({
+export default async function CategoryPage({
   title,
   description,
   products,
   faqs,
 }: Props) {
-  return (
-    <div className="text-center">
-      <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>
+  const t = await getTranslations("general");
 
-      {description ? (
-        <div className="text-[1.125rem] mt-2 text-start leading-relaxed px-2 lg:px-4 mx-auto">
+  return (
+    <div className="container pt-8 pb-section lg:pt-14">
+      <header className="mb-8 max-w-3xl lg:mb-10">
+        <h1 className="page-title">{title}</h1>
+        {description ? (
           <RichText
             data={description}
             enableGutter={false}
-            enableProse={false}
+            className="mx-0 mt-4 max-w-2xl text-lg text-muted-foreground [&_li]:text-muted-foreground [&_p]:text-muted-foreground"
           />
-        </div>
+        ) : null}
+      </header>
+
+      <h2 className="sr-only">{t("products")}</h2>
+      {products.length ? (
+        <p className="mb-6 border-b border-border pb-4 text-sm font-medium text-muted-foreground tabular-nums">
+          {t("productsCount", { count: products.length })}
+        </p>
       ) : null}
+      <ArchiveBlock items={products} />
 
-      <div className="container my-5 min-h-screen pb-4">
-        <ArchiveBlock items={products} gridClassName="lg:grid-cols-3" />
-      </div>
-
-      <Faq faqs={faqs} title={title} className="max-w-xl mx-auto px-1 my-1" />
+      <Faq
+        faqs={faqs}
+        subject={title}
+        className="mx-auto mt-section max-w-3xl [&>h2]:section-title [&>h2]:mb-6"
+      />
     </div>
   );
 }

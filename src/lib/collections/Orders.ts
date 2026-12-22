@@ -1,12 +1,5 @@
 import { addDataAndFileToRequest } from "payload";
 
-import type { Variant } from "@/lib/core/types/payload-types";
-import type { CollectionOverride } from "@payloadcms/plugin-ecommerce/types";
-import type {
-  CollectionAfterChangeHook,
-  CollectionBeforeValidateHook,
-} from "payload";
-
 import {
   adminOnlyAccess,
   isAdmin,
@@ -28,6 +21,12 @@ import {
   stripePaymentIntentField,
   verifyStripePaymentIntent,
 } from "@/lib/stripe/server";
+import type { Variant } from "@/lib/core/types/payload-types";
+import type { CollectionOverride } from "@payloadcms/plugin-ecommerce/types";
+import type {
+  CollectionAfterChangeHook,
+  CollectionBeforeValidateHook,
+} from "payload";
 
 export const Orders: CollectionOverride = ({ defaultCollection }) => {
   return {

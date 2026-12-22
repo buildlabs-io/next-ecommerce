@@ -1,59 +1,77 @@
-import { Suspense } from "react";
-
-import type { Media } from "@/lib/core/types/payload-types";
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import localFont from "next/font/local";
+import { getTranslations } from "next-intl/server";
 
 import { AnalyticsLayout } from "@/components/layout/analytics";
 import Footer from "@/components/layout/footer";
 import Head from "@/components/layout/head";
-import HeaderWrapper from "@/components/layout/header-wrapper";
+import Header from "@/components/layout/header";
 import appConfig from "@/lib/core/config";
 import DAL from "@/lib/core/dal";
 import Providers from "@/lib/providers";
 import { generateMetadataLayout } from "@/lib/seo/metadata";
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 
 import "@/lib/styles/globals.css";
+
+// Rubik, self-hosted: one variable file per script, so every weight comes from a single download.
+const rubikHebrew = localFont({
+  src: "../../lib/styles/fonts/rubik-hebrew.woff2",
+  weight: "300 900",
+  variable: "--font-hebrew",
+  display: "swap",
+});
+const rubikLatin = localFont({
+  src: "../../lib/styles/fonts/rubik-latin.woff2",
+  weight: "300 900",
+  variable: "--font-latin",
+  display: "swap",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   return generateMetadataLayout();
 }
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfd" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0d10" },
+  ],
+};
 
 export default async function RootLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const settings = await DAL.querySiteSettings();
+  const [settings, t] = await Promise.all([
+    DAL.querySiteSettings(),
+    getTranslations("general"),
+  ]);
+
   return (
     <html
       lang={appConfig.LOCAL.lang}
       dir={appConfig.LOCAL.dir}
       suppressHydrationWarning
     >
-      <Head />
-      <body>
+      <head>
+        <Head />
+      </head>
+      <body className={`${rubikHebrew.variable} ${rubikLatin.variable}`}>
         <AnalyticsLayout />
         <Providers>
-          <div className="min-h-screen flex flex-col">
-            <div className="layout-container flex flex-col flex-1">
-              {settings.general?.logo ? (
-                <Suspense
-                  fallback={
-                    <div className="relative z-20 border-b max-h-17 md:px-18" />
-                  }
-                >
-                  <HeaderWrapper
-                    logo={settings.general.logo as Media}
-                    header={settings.header}
-                  />
-                </Suspense>
-              ) : null}
-
-              <main className="flex-1">{children}</main>
-              <Footer footer={settings.footer} />
-            </div>
-          </div>
+          <a
+            href="#content"
+            className="sr-only z-100 rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4"
+          >
+            {t("skipToContent")}
+          </a>
+          <Header settings={settings} />
+          <main id="content" className="flex-1">
+            {children}
+          </main>
+          <Footer footer={settings.footer} />
         </Providers>
       </body>
     </html>

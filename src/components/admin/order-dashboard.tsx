@@ -1,22 +1,16 @@
 "use client";
 
+import { CalendarCheck, ChartLine, ShoppingBag, Wallet } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-import {
-  FaCalendarCheck,
-  FaChartLine,
-  FaShoppingBag,
-  FaWallet,
-} from "react-icons/fa";
-
-import type { OrderDashboardData } from "@/lib/core/types/order-dashboard";
-import type { ApexOptions } from "apexcharts";
-import type { ReactNode } from "react";
 
 import { withProviders } from "@/components/admin";
 import appConfig from "@/lib/core/config";
+import type { OrderDashboardData } from "@/lib/core/types/order-dashboard";
+import type { ApexOptions } from "apexcharts";
+import type { ReactNode } from "react";
 
 import "./order-dashboard.scss";
 
@@ -343,12 +337,12 @@ const OrderDashboardInner = () => {
           value={
             data ? currencyFormatter.format(data.metrics.totalRevenue) : "—"
           }
-          icon={<FaWallet />}
+          icon={<Wallet />}
         />
         <MetricCard
           label={t("totalOrders")}
           value={data ? numberFormatter.format(data.metrics.totalOrders) : "—"}
-          icon={<FaShoppingBag />}
+          icon={<ShoppingBag />}
         />
         <MetricCard
           label={t("periodRevenue")}
@@ -356,13 +350,13 @@ const OrderDashboardInner = () => {
             data ? currencyFormatter.format(data.metrics.periodRevenue) : "—"
           }
           change={data?.metrics.revenueChange}
-          icon={<FaChartLine />}
+          icon={<ChartLine />}
         />
         <MetricCard
           label={t("periodOrders")}
           value={data ? numberFormatter.format(data.metrics.periodOrders) : "—"}
           change={data?.metrics.ordersChange}
-          icon={<FaCalendarCheck />}
+          icon={<CalendarCheck />}
         />
       </section>
 

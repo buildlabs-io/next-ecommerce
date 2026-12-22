@@ -1,9 +1,8 @@
 import { getRequestConfig } from "next-intl/server";
 
+import appConfig from "@/lib/core/config";
 import en from "./en.json";
 import he from "./he.json";
-
-import appConfig from "@/lib/core/config";
 
 type Messages = typeof en;
 

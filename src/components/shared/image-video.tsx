@@ -1,8 +1,7 @@
 import NextImage from "next/image";
 
-import type { MediaVariant, UploadMedia } from "@/lib/core/util";
-
 import { cn, getSizedVariant, resolveMediaUrl } from "@/lib/core/util";
+import type { MediaVariant, UploadMedia } from "@/lib/core/util";
 
 const breakpoints = {
   l: 1440,
@@ -11,6 +10,11 @@ const breakpoints = {
 };
 
 interface Props {
+  /**
+   * Replaces the media's own alt text: "" where the image only repeats a title shown next to it,
+   * or a description where the media has none.
+   */
+  alt?: string;
   className?: string;
   fill?: boolean;
   height?: number;
@@ -24,6 +28,7 @@ interface Props {
 }
 
 const MediaImage = ({
+  alt,
   fill,
   height: heightFromProps,
   imgClassName,
@@ -45,20 +50,21 @@ const MediaImage = ({
       .join(", ");
   return (
     <NextImage
-      alt={resource.alt || ""}
+      alt={alt ?? (resource.alt || "")}
       className={cn(imgClassName)}
       fill={fill}
       height={!fill ? height : undefined}
       width={!fill ? width : undefined}
       src={resolveMediaUrl(resource, variant)}
       sizes={sizes}
-      priority={priority}
-      quality={90}
+      // The main image of the page: fetched first, never lazily.
+      loading={priority ? "eager" : undefined}
+      fetchPriority={priority ? "high" : undefined}
     />
   );
 };
 
-const MediaVideo = ({ resource, videoClassName }: Props) => (
+const MediaVideo = ({ alt, resource, videoClassName }: Props) => (
   <video
     autoPlay
     controls
@@ -66,7 +72,7 @@ const MediaVideo = ({ resource, videoClassName }: Props) => (
     muted
     playsInline
     className={cn(videoClassName)}
-    aria-label={resource.alt || ""}
+    aria-label={alt || resource.alt || undefined}
   >
     <source src={resolveMediaUrl(resource)} type={resource.mimeType!} />
   </video>

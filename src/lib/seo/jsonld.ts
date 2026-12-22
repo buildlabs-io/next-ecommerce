@@ -1,5 +1,3 @@
-import type { Product, SeoMedia } from "@/lib/core/types/payload-types";
-
 import appConfig from "@/lib/core/config";
 import {
   CollectionName,
@@ -15,6 +13,7 @@ import {
   extractRichTextText,
   resolveMediaUrl,
 } from "@/lib/core/util";
+import type { Product, SeoMedia } from "@/lib/core/types/payload-types";
 
 type JsonLdNode = Record<string, unknown>;
 type ItemListEntry = { item: JsonLdNode; url: string };
@@ -267,6 +266,14 @@ const createProductJsonLd = (product: ProductSinglePage, slug: string) => {
     ...(review && { review }),
   };
   const breadcrumbs = createBreadcrumbs(url, [
+    ...(product.category
+      ? [
+          {
+            name: product.category.title,
+            url: getCategoryUrl(product.category.slug),
+          },
+        ]
+      : []),
     { name: product.meta?.title ?? product.title, url },
   ]);
 

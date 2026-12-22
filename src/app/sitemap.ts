@@ -1,8 +1,7 @@
-import type { MetadataRoute } from "next";
-
 import appConfig from "@/lib/core/config";
 import DAL from "@/lib/core/dal";
 import { RoutePath } from "@/lib/core/types/types";
+import type { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {

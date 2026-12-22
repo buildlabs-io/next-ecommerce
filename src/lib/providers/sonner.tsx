@@ -2,17 +2,15 @@
 
 import { Toaster } from "sonner";
 
-import { useTheme } from "@/lib/providers/theme";
+import { useCurrentTheme } from "@/lib/providers/theme";
 
-export const SonnerProvider = () => {
-  const { theme } = useTheme();
-
-  return (
-    <Toaster
-      richColors
-      closeButton
-      position="bottom-center"
-      theme={theme || "light"}
-    />
-  );
-};
+export const SonnerProvider = () => (
+  <Toaster
+    richColors
+    closeButton
+    position="bottom-center"
+    // Above the add-to-cart bar on phones.
+    mobileOffset={{ bottom: 96 }}
+    theme={useCurrentTheme()}
+  />
+);

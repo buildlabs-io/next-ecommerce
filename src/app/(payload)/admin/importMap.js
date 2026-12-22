@@ -29,7 +29,6 @@ import { RevalidateField as RevalidateField_38a3acfd19ff176e044e30ec4592206e } f
 import { DashboardNavLink as DashboardNavLink_4e126a022353bffaa69835587e86f5d6 } from "@/components/admin/dashboard-nav-link";
 import { OrderDashboard as OrderDashboard_cafd3080a155cfffd5e5123eb61007c2 } from "@/components/admin/order-dashboard";
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from "@payloadcms/next/rsc";
-import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from "@payloadcms/storage-s3/client";
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -95,6 +94,4 @@ export const importMap = {
     OrderDashboard_cafd3080a155cfffd5e5123eb61007c2,
   "@payloadcms/next/rsc#CollectionCards":
     CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
-  "@payloadcms/storage-s3/client#S3ClientUploadHandler":
-    S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
 };

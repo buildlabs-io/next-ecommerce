@@ -22,17 +22,13 @@ export async function GET(req: Request): Promise<Response> {
     return new Response("Path must be relative", { status: 400 });
   }
 
-  const draft = await draftMode();
+  // queryCurrentUser answers null on any failure, so one check covers both cases.
+  const [draft, user] = await Promise.all([
+    draftMode(),
+    DAL.queryCurrentUser(req),
+  ]);
 
-  try {
-    const user = await DAL.queryCurrentUser(req);
-
-    if (!user) {
-      draft.disable();
-      return new Response("Forbidden", { status: 403 });
-    }
-  } catch (error) {
-    console.error("Live preview auth failed", error);
+  if (!user) {
     draft.disable();
     return new Response("Forbidden", { status: 403 });
   }

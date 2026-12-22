@@ -1,10 +1,14 @@
-"use client";
-
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import Button from "@/components/ui/button";
+import Input, { fieldClassName } from "@/components/ui/input";
+import Label from "@/components/ui/label";
+import Message from "@/components/ui/message";
+import Rating from "@/components/ui/rating";
+import { cn } from "@/lib/core/util";
 import type { FormConfig, FormFieldConfig } from "@/lib/core/types/form";
 import type {
   FieldPathValue,
@@ -12,10 +16,6 @@ import type {
   Path,
   RegisterOptions,
 } from "react-hook-form";
-
-import { Button, Input, Message, Rating } from "@/components/ui";
-import Label from "@/components/ui/label";
-import { cn } from "@/lib/core/util";
 
 type GenericFormProps<T extends FieldValues, Result> = {
   config: FormConfig<T>;
@@ -50,13 +50,15 @@ export default function GenericForm<T extends FieldValues, Result = void>({
   } = config;
   const t = useTranslations(translationNamespace);
   const [error, setError] = useState<string | null>(null);
+  // A submit with errors puts the focus on the first field that has one (shouldFocusError).
   const form = useForm<T>({
     mode: "onChange",
     defaultValues,
     delayError: 800,
+    shouldFocusError: true,
   });
   const { formState, handleSubmit, register } = form;
-  const { isSubmitting, isValid } = formState;
+  const { isSubmitting } = formState;
 
   const translate = (key: string, values?: Record<string, number | string>) =>
     t(key as never, values as never);
@@ -122,12 +124,20 @@ export default function GenericForm<T extends FieldValues, Result = void>({
   };
 
   return (
-    <form className={className} onSubmit={handleSubmit(submitForm)}>
+    // noValidate: the browser's own bubbles would come before the messages under each field.
+    <form className={className} noValidate onSubmit={handleSubmit(submitForm)}>
       <div className={fieldsClassName}>
         {fields.map((field) => {
           const fieldState = form.getFieldState(field.name, formState);
           const labelId = `${field.name}-label`;
+          const errorId = `${field.name}-error`;
           const rules = getRules(field);
+          // The error, when there is one, is read with the field.
+          const fieldA11y = {
+            "aria-invalid": Boolean(fieldState.error),
+            "aria-required": Boolean(field.validation?.requiredKey),
+            "aria-describedby": fieldState.error ? errorId : undefined,
+          };
           const rating =
             field.kind === "rating" ? Number(form.watch(field.name) || 0) : 0;
 
@@ -163,21 +173,31 @@ export default function GenericForm<T extends FieldValues, Result = void>({
               ) : field.kind === "textarea" ? (
                 <textarea
                   {...field.textareaProps}
+                  className={cn(fieldClassName, "min-h-32 py-3")}
                   id={field.name}
-                  aria-invalid={Boolean(fieldState.error)}
+                  {...fieldA11y}
                   {...register(field.name, rules)}
                 />
               ) : (
                 <Input
                   {...field.inputProps}
+                  // Addresses are not words: no red underlines, no capital first letter.
+                  {...(field.inputProps?.type === "email"
+                    ? { spellCheck: false, autoCapitalize: "none" }
+                    : {})}
                   id={field.name}
-                  aria-invalid={Boolean(fieldState.error)}
+                  {...fieldA11y}
                   {...register(field.name, rules)}
                 />
               )}
 
               {fieldState.error?.message ? (
-                <Message error={String(fieldState.error.message)} />
+                <p
+                  id={errorId}
+                  className="mt-1.5 text-sm font-medium text-destructive"
+                >
+                  {String(fieldState.error.message)}
+                </p>
               ) : null}
             </div>
           );
@@ -200,7 +220,8 @@ export default function GenericForm<T extends FieldValues, Result = void>({
 
         <Button
           type="submit"
-          disabled={!isValid || isSubmitting || disabled}
+          disabled={isSubmitting || disabled}
+          aria-busy={isSubmitting || undefined}
           eventName={submit.eventName}
           variant={submit.variant}
         >

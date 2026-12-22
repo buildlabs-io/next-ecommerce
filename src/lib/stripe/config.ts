@@ -1,4 +1,5 @@
-import { loadStripe } from "@stripe/stripe-js";
+// The "pure" entry adds Stripe.js only when loadStripe runs; the main one adds it as soon as it is imported.
+import { loadStripe } from "@stripe/stripe-js/pure";
 
 /**
  * All Stripe env access lives here so the rest of this directory — and the
@@ -20,13 +21,15 @@ export const stripeConfig = {
 
 export default stripeConfig;
 
+let stripePromise: ReturnType<typeof loadStripe> | null = null;
+
 /**
- * Client-side Stripe.js singleton, used by CheckoutPayment.tsx to mount
- * <Elements>. `loadStripe` is SSR-safe (no-ops to a resolved null outside
- * the browser), so importing this from server code is harmless.
+ * Client-side Stripe.js, loaded on first use by CheckoutPayment.tsx to mount <Elements>.
+ * Only the payment step calls it, and only when Stripe is enabled, so other pages never load it.
  */
-export const stripePromise = loadStripe(stripeConfig.PUBLISHABLE_KEY, {
-  developerTools: {
-    assistant: { enabled: false },
-  },
-});
+export const getStripe = () =>
+  (stripePromise ??= loadStripe(stripeConfig.PUBLISHABLE_KEY, {
+    developerTools: {
+      assistant: { enabled: false },
+    },
+  }));

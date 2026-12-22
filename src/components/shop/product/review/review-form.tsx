@@ -1,88 +1,81 @@
-"use client";
-
+import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
-
-import type { Review } from "@/payload-types";
+import { useEffect, useRef } from "react";
 
 import GenericForm from "@/components/shared/generic-form";
-import { Button } from "@/components/ui";
 import { reviewFormConfig, type ReviewFormData } from "@/lib/core/types/form";
 import { postJson } from "@/lib/core/util";
+import type { Review } from "@/payload-types";
 
-export default function ReviewFormClient({ productId }: { productId: number }) {
+/** Loaded by ReviewButton on first click. It opens when it mounts and unmounts when closed, so every opening starts empty. */
+export default function ReviewDialog({
+  productId,
+  onClose,
+}: {
+  productId: number;
+  onClose: () => void;
+}) {
   const router = useRouter();
   const t = useTranslations("review_form");
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const [isOpen, setIsOpen] = useState(false);
-
-  const close = useCallback(() => {
-    setIsOpen(false);
+  useEffect(() => {
+    dialogRef.current?.showModal();
   }, []);
 
-  const submitReview = useCallback(
-    async (data: ReviewFormData) => {
-      await postJson<Review>("reviews?depth=0", {
-        ...data,
-        product: productId,
-      });
-    },
-    [productId],
-  );
+  const submitReview = async (data: ReviewFormData) => {
+    await postJson<Review>("reviews?depth=0", {
+      ...data,
+      product: productId,
+    });
+  };
 
   return (
-    <>
-      <div className="flex justify-center">
-        <Button
-          eventName="open_review_dialog"
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="review-form-title"
+      aria-describedby="review-form-subtitle"
+      className="search-dialog"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialogRef.current?.close();
+      }}
+    >
+      <div className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
+        <div>
+          <h2 id="review-form-title" className="text-lg font-bold">
+            {t("title")}
+          </h2>
+          <p
+            id="review-form-subtitle"
+            className="text-sm text-muted-foreground"
+          >
+            {t("subtitle")}
+          </p>
+        </div>
+        <button
           type="button"
-          onClick={() => setIsOpen(true)}
+          onClick={() => dialogRef.current?.close()}
+          aria-label={t("close_aria")}
+          className="icon-button -me-2 shrink-0"
         >
-          {t("open_button")}
-        </Button>
+          <X className="size-5" />
+        </button>
       </div>
 
-      {isOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/60"
-            aria-label={t("close_aria")}
-            onClick={close}
-          />
-
-          <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-background text-foreground shadow-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-              <div>
-                <div className="text-lg font-semibold">{t("title")}</div>
-                <div className="text-sm text-foreground/70">
-                  {t("subtitle")}
-                </div>
-              </div>
-
-              <Button
-                variant="secondary"
-                onClick={close}
-                aria-label={t("close_aria")}
-              >
-                {t("close_button")}
-              </Button>
-            </div>
-
-            <GenericForm
-              config={reviewFormConfig}
-              onSubmit={submitReview}
-              onSuccess={() => {
-                close();
-                setTimeout(() => router.refresh(), 500);
-              }}
-              onCancel={close}
-              disabled={!productId}
-            />
-          </div>
-        </div>
-      ) : null}
-    </>
+      <div className="min-h-0 overflow-y-auto overscroll-contain">
+        <GenericForm
+          config={reviewFormConfig}
+          onSubmit={submitReview}
+          onSuccess={() => {
+            dialogRef.current?.close();
+            setTimeout(() => router.refresh(), 500);
+          }}
+          onCancel={() => dialogRef.current?.close()}
+          disabled={!productId}
+        />
+      </div>
+    </dialog>
   );
 }

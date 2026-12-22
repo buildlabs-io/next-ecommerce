@@ -1,18 +1,17 @@
 "use client";
+import { Mail, MessageCircle, Phone } from "lucide-react";
 import "../../lib/styles/admin-tailwind.css";
 
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-import { FaEnvelope, FaPhoneAlt, FaWhatsapp } from "react-icons/fa";
 import { toast } from "sonner";
-
-import type { Order } from "@/payload-types";
 
 import { withProviders } from "@/components/admin";
 import BaseDal from "@/lib/core/dal/base-dal";
 import { OrderStatus } from "@/lib/core/types/types";
 import { cn, ORDER_STATUS_FLOW, postJson } from "@/lib/core/util";
+import type { Order } from "@/payload-types";
 
 type OrderContactActionsProps = Pick<Order, "phone" | "email">;
 
@@ -41,7 +40,7 @@ export const OrderContactActions = ({
   return (
     <div style={{ display: "flex", gap: "1rem", padding: "0.5rem 0.25rem" }}>
       <a href={`tel:${phone}`} style={{ ...base, color: "#16a34a" }}>
-        <FaPhoneAlt size="1.3rem" />
+        <Phone size="1.3rem" />
       </a>
       <a
         href={`https://wa.me/${phone.replace(/^0/, "972")}`}
@@ -49,10 +48,10 @@ export const OrderContactActions = ({
         rel="noopener noreferrer"
         style={{ ...base, color: "#25D366" }}
       >
-        <FaWhatsapp size="1.3rem" />
+        <MessageCircle size="1.3rem" />
       </a>
       <a href={`mailto:${email}`} style={{ ...base, color: "#2563eb" }}>
-        <FaEnvelope size="1.3rem" />
+        <Mail size="1.3rem" />
       </a>
     </div>
   );

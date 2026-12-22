@@ -57,15 +57,6 @@ export const getVariantOptionState = (
   return matchingVariants.length > 0 ? "soldOut" : "unavailable";
 };
 
-export const isVariantOptionAvailable = (
-  product: ProductPurchaseSectionData,
-  selectedVariant: PurchaseVariant | null,
-  typeIndex: number,
-  optionID: string,
-) =>
-  getVariantOptionState(product, selectedVariant, typeIndex, optionID) ===
-  "available";
-
 export const findVariantForOption = (
   product: ProductPurchaseSectionData,
   selectedVariant: PurchaseVariant | null,

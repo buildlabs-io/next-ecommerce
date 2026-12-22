@@ -1,39 +1,38 @@
-"use client";
-
 import { useCart } from "@payloadcms/plugin-ecommerce/client/react";
-import { useSearchParams } from "next/navigation";
+import { Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type MouseEvent, useCallback, useMemo } from "react";
-import { FiShare2 } from "react-icons/fi";
+import { type MouseEvent, useState } from "react";
 import { toast } from "sonner";
 
+import Button from "@/components/ui/button";
+import { cn, isMotionReduced, openCart } from "@/lib/core/util";
 import type { ProductPurchaseSectionData } from "@/lib/core/types/types";
+import type { PurchaseVariant } from "@/lib/core/variants";
 
-import { openCart } from "@/components/shop/cart/cart-modal";
-import { Button } from "@/components/ui";
-import { cn } from "@/lib/core/util";
-import { getSelectedPurchaseVariant } from "@/lib/core/variants";
-
+/** "bar": the sticky bar on phones. No share button, and with no variant chosen it leads to the options. */
 export default function AddToCart({
   product,
+  selectedVariant,
+  layout = "inline",
 }: {
   product: ProductPurchaseSectionData;
+  selectedVariant: PurchaseVariant | null;
+  layout?: "inline" | "bar";
 }) {
   const t = useTranslations("product.addToCart");
   const { addItem, cart, isLoading } = useCart();
-  const searchParams = useSearchParams();
+  // From the click until the cart answers: the button says so, and takes no second click.
+  const [adding, setAdding] = useState(false);
 
   const hasVariants = product.variants.length > 0;
 
-  const selectedVariant = useMemo(() => {
-    return getSelectedPurchaseVariant(product, searchParams.get("variant"));
-  }, [product.variants, searchParams]);
   const needsVariantSelection = hasVariants && !selectedVariant;
   const isSoldOut = hasVariants
     ? Boolean(selectedVariant && selectedVariant.inventory <= 0)
     : Number(product.inventory ?? 0) <= 0;
 
-  const disabled = useMemo(() => {
+  // How many of this exact item the cart already holds: no more than the stock can be added.
+  const isDisabled = () => {
     if (isLoading) return true;
 
     if (hasVariants) {
@@ -60,84 +59,92 @@ export default function AddToCart({
       })?.quantity ?? 0;
 
     return Number(existingQty) >= stock;
-  }, [
-    cart?.items,
-    hasVariants,
-    isLoading,
-    product.id,
-    product.inventory,
-    selectedVariant,
-  ]);
+  };
+  const disabled = isDisabled();
 
-  const addToCart = useCallback(
-    (e: MouseEvent<HTMLButtonElement>) => {
-      e.preventDefault();
+  const addToCart = (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
 
-      if (hasVariants && !selectedVariant) {
-        toast.error(t("selectVariant"));
-        return;
-      }
-
-      addItem({
-        product: product.id,
-        variant: selectedVariant ? Number(selectedVariant.id) : undefined,
-      }).then(() => {
-        toast.success(t("added"));
-        openCart();
-      });
-    },
-    [addItem, hasVariants, product.id, selectedVariant, t],
-  );
-  const handleShare = async () => {
-    if (!navigator.share) {
-      alert(t("shareNotSupported"));
+    if (hasVariants && !selectedVariant) {
+      toast.error(t("selectVariant"));
       return;
     }
 
+    setAdding(true);
+    addItem({
+      product: product.id,
+      variant: selectedVariant ? Number(selectedVariant.id) : undefined,
+    })
+      .then(() => {
+        toast.success(t("added"));
+        openCart();
+      })
+      .catch(() => toast.error(t("addFailed")))
+      .finally(() => setAdding(false));
+  };
+  // The system share sheet where there is one; elsewhere the link is copied.
+  const handleShare = async () => {
+    const url = window.location.href;
     try {
-      await navigator.share({
-        title: document.title,
-        url: window.location.href,
-      });
-    } catch (err) {
-      console.error("Share failed:", err);
+      if (navigator.share) {
+        await navigator.share({ title: document.title, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success(t("linkCopied"));
+      }
+    } catch {
+      // Closing the share sheet also lands here: nothing to report.
     }
   };
+  const leadsToOptions = layout === "bar" && needsVariantSelection;
+  // Brings the options into view and puts the focus on the first, so the keyboard lands there too.
+  const showOptions = () => {
+    const options = document.getElementById("product-options");
+    options?.scrollIntoView({
+      behavior: isMotionReduced() ? "auto" : "smooth",
+      block: "center",
+    });
+    options
+      ?.querySelector<HTMLElement>("button, select")
+      ?.focus({ preventScroll: true });
+  };
+
   return (
     <div className="flex w-full items-stretch gap-3">
       <Button
-        aria-label={
-          isSoldOut
-            ? t("soldOut")
-            : needsVariantSelection
-              ? t("chooseOptions")
-              : t("button")
-        }
+        size={layout === "bar" ? "default" : "lg"}
         className={cn(
-          "h-12 flex-1 rounded-lg text-sm font-semibold tracking-[0.08em] uppercase transition-all duration-200 hover:opacity-90 active:scale-[0.98] disabled:opacity-100 disabled:active:scale-100",
-          (isSoldOut || needsVariantSelection) &&
-            "!bg-gray-200 !text-gray-400 dark:!bg-neutral-800 dark:!text-neutral-500",
+          "flex-1 disabled:opacity-100",
+          isSoldOut && "bg-muted text-muted-foreground",
+          needsVariantSelection &&
+            !leadsToOptions &&
+            "bg-muted text-muted-foreground",
         )}
-        disabled={disabled}
-        onClick={addToCart}
-        type="submit"
+        disabled={leadsToOptions ? false : disabled || adding}
+        aria-busy={adding || undefined}
+        onClick={leadsToOptions ? showOptions : addToCart}
         eventName="add_to_cart"
       >
         {isSoldOut
           ? t("soldOut")
           : needsVariantSelection
             ? t("chooseOptions")
-            : t("button")}
+            : adding
+              ? t("adding")
+              : t("button")}
       </Button>
 
-      <Button
-        onClick={handleShare}
-        aria-label={t("share")}
-        variant="outline"
-        className="inline-flex size-12 shrink-0 items-center justify-center rounded-lg p-0 transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
-      >
-        <FiShare2 size={22} />
-      </Button>
+      {layout === "inline" && (
+        <Button
+          onClick={handleShare}
+          aria-label={t("share")}
+          variant="outline"
+          size="clear"
+          className="size-13 shrink-0"
+        >
+          <Share2 className="size-5" />
+        </Button>
+      )}
     </div>
   );
 }

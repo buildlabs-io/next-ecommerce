@@ -3,10 +3,6 @@ import { seoPlugin } from "@payloadcms/plugin-seo";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 
-import type { Category, Page, Product } from "@/payload-types";
-import type { GenerateTitle, GenerateURL } from "@payloadcms/plugin-seo/types";
-import type { Plugin } from "payload";
-
 import {
   Carts,
   Orders,
@@ -20,6 +16,9 @@ import { isAdmin } from "@/lib/collections/base-fields";
 import appConfig from "@/lib/core/config";
 import { CollectionName, RoutePath } from "@/lib/core/types/types";
 import { adminTranslationsPlugin } from "@/lib/intl/admin";
+import type { Category, Page, Product } from "@/payload-types";
+import type { GenerateTitle, GenerateURL } from "@payloadcms/plugin-seo/types";
+import type { Plugin } from "payload";
 
 type SeoDocument = Page | Product | Category;
 

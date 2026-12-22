@@ -14,9 +14,25 @@ export const resetDb = async () => {
   });
 };
 
+// Next's data cache (unstable_cache) still holds the old rows and their IDs. The seed runs outside
+// the server, so revalidateTag cannot reach it: the cache folders go instead. A server that is
+// running keeps them in memory too, so it needs a restart.
+const clearNextDataCache = async () => {
+  const { rm } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+
+  await Promise.all(
+    [".next/cache/fetch-cache", ".next/dev/cache/fetch-cache"].map((dir) =>
+      rm(join(process.cwd(), dir), { recursive: true, force: true }),
+    ),
+  );
+  console.log("Next data cache cleared. Restart the server if it is running.");
+};
+
 async function run() {
   await resetDb();
   await new SeedService("seed").run();
+  await clearNextDataCache();
 
   process.exit(0);
 }

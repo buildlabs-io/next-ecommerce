@@ -8,13 +8,12 @@
     "open_button": "Write a review",
     "title": "Add a review",
     "subtitle": "Share your experience with this product",
-    "close_button": "Close",
     "cancel_button": "Cancel",
     "submit_button": "Submit review",
-    "submit_sending": "Sending...",
+    "submit_sending": "Sending…",
     "close_aria": "Close dialog",
     "toast_success": "Thanks! Your review was added.",
-    "toast_failed": "Failed to submit review",
+    "toast_failed": "Your review was not sent. Check your connection and try again.",
     "validation": {
       "too_short": "{field} is too short (min {min})",
       "too_long": "{field} is too long (max {max})"
@@ -50,23 +49,25 @@
     }
   },
   "product": {
-    "not_found": "No products found.",
     "relatedProducts": "Related Products",
     "customer_reviews": "Customer Reviews",
+    "reviewsCount": "{count, plural, one {# review} other {# reviews}}",
+    "noReviews": "No reviews yet. Be the first to write one.",
+    "ratingLabel": "Rated {rating} out of 5",
 
     "stock": {
-      "onlyLeft": "Only {count} left in stock",
-      "inStock": "In stock",
-      "outOfStock": "Out of stock"
+      "onlyLeft": "Only {count} left in stock"
     },
     "addToCart": {
       "share": "Share",
-      "shareNotSupported": "Sharing is not supported on this device.",
+      "linkCopied": "Link copied",
       "button": "Add To Cart",
       "chooseOptions": "Choose options",
       "soldOut": "Sold out",
       "selectVariant": "Please select a variant.",
-      "added": "Product added to cart."
+      "added": "Product added to cart.",
+      "adding": "Adding…",
+      "addFailed": "Could not add to cart. Please try again."
     }
   },
 
@@ -80,37 +81,73 @@
 
   "general": {
     "products": "Products",
-    "search": "Search...",
+    "search": "Search…",
+    "searchPlaceholder": "Search products…",
+    "resultsCount": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "loading": "Loading…",
+    "mainNav": "Main navigation",
+    "opensInNewTab": "(opens in a new tab)",
     "noMatch": "No products found",
+    "noMatchDescription": "Try another word, or a brand name.",
+    "latestProducts": "New in store",
+    "searchError": "Search is unavailable right now",
+    "searchErrorDescription": "Check your connection and try again in a moment.",
+    "productsCount": "{count, plural, one {# product} other {# products}}",
     "clear": "Clear search",
     "faq": "Frequently Asked Questions",
 
     "toggle_theme": "Toggle theme",
-    "pageNotFound": "This page could not be found.",
+    "pageNotFound": "Page not found",
+    "pageNotFoundDescription": "The link may be wrong, or the page was removed. Go back home or search for a product.",
     "goHome": "Go home",
     "somethingWentWrongTitle": "Something went wrong",
     "somethingWentWrongDescription": "There was an issue with our storefront. This may be temporary. Please try again.",
-    "tryAgain": "Try again"
+    "pauseMotion": "Pause movement",
+    "playMotion": "Resume movement",
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "searchProducts": "Search products",
+    "close": "Close",
+    "tryAgain": "Try again",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu",
+    "skipToContent": "Skip to content"
   },
   "cart": {
     "title": "My Cart",
     "description": "Manage your cart here, add items to view the total.",
-    "emptyTitle": "Your cart is empty.",
+    "emptyTitle": "Your cart is empty",
+    "emptyDescription": "Products you add to your cart will show up here.",
+    "itemsCount": "{count, plural, one {# item} other {# items}}",
     "total": "Total",
-    "checkout": "Proceed to Checkout"
+    "checkout": "Proceed to Checkout",
+    "open": "Open cart",
+    "close": "Close cart",
+    "remove": "Remove from cart",
+    "increase": "Add one",
+    "decrease": "Remove one",
+    "continueShopping": "Continue shopping",
+    "quantity": "Quantity:",
+    "removed": "{title} was removed from your cart",
+    "undo": "Undo"
   },
   "checkout": {
     "page": {
-      "emptyCart": "Your cart is empty.",
-      "continueShopping": "Continue shopping?",
+      "emptyCart": "Your cart is empty",
+      "emptyCartDescription": "Add products to your cart to check out.",
+      "continueShopping": "Continue shopping",
       "title": "Checkout",
-      "orderReceived": "Order received.",
+      "orderReceived": "Order received",
+      "orderReceivedDescription": "Thank you! An order confirmation is on its way to your email.",
       "orderId": "Order ID: {id}",
       "backToShop": "Back to shop",
       "yourCart": "Your cart",
+      "details": "Contact details",
+      "quantity": "Quantity: {count}",
       "total": "Total",
       "payment": {
-        "preparing": "Preparing payment...",
+        "preparing": "Preparing payment…",
         "failed": "Payment failed. Please try again."
       }
     },
@@ -131,12 +168,12 @@
       }
     },
     "submit": {
-      "sending": "Sending...",
+      "sending": "Sending…",
       "sendOrder": "Send order",
       "success": "Order sent",
-      "failed": "Order failed",
+      "failed": "Your order was not sent. Check your connection and try again.",
       "pay": "Pay now",
-      "paying": "Processing payment...",
+      "paying": "Processing payment…",
       "paid": "Payment received"
     }
   },
@@ -244,6 +281,9 @@
     "zoomOut": "Decrease Text Size",
     "invert": "Invert Colors",
     "readableFont": "Readable Font",
-    "reset": "Reset"
+    "reset": "Reset",
+    "close": "Close",
+    "textSize": "Text size",
+    "noMotion": "Stop animations"
   }
 }

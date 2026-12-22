@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 // curl -X GET http://localhost:3344/preview/reset
 export async function GET() {
   try {
-    const { default: SeedService } = await import("seed");
+    const { default: SeedService } = await import("../../../../../seed");
     await new SeedService("reset").run();
 
     return NextResponse.json({

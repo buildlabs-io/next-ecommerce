@@ -11,19 +11,26 @@ export const getCartQuantity = (
   if (!cart?.items?.length) return undefined;
   return cart.items.reduce((sum, it) => sum + Number(it?.quantity ?? 0), 0);
 };
+/** The chosen options, such as "42 · Black"; empty for a product without variants. */
+const variantLabel = (variant: Variant | null) =>
+  (variant?.options ?? [])
+    .map((option) => (typeof option === "object" ? option.label : null))
+    .filter(Boolean)
+    .join(" · ");
+
 const getCartItemData = (item: CartItem) => {
+  // A row the cart sent without its product loaded cannot be shown.
+  if (typeof item.product !== "object" || !item.product) return null;
   const product = item.product as Product;
-  if (!product) return null;
 
   const variant =
     typeof item?.variant === "object" ? (item.variant as Variant) : null;
-  console.log(variant);
   const pricing = getProductPricing(product, variant);
 
   return {
     product,
     variant,
-    isVariant: Boolean(variant),
+    variantLabel: variantLabel(variant),
     ...pricing,
   };
 };
@@ -184,4 +191,13 @@ export const buildProductPurchaseSectionData = (
       ? { min: prices[0], max: prices[prices.length - 1] }
       : { min: 0, max: 0 },
   };
+};
+
+/** A product's first category as a breadcrumb step; null when it has none or it is not populated. */
+export const getPrimaryCategory = (categories: Product["categories"]) => {
+  const category = categories?.find(
+    (entry): entry is Exclude<typeof entry, number> =>
+      typeof entry === "object",
+  );
+  return category ? { title: category.title, slug: category.slug } : null;
 };

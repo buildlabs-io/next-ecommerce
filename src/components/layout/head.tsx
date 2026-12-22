@@ -1,4 +1,11 @@
 import appConfig from "@/lib/core/config";
+import { AppConst } from "@/lib/core/types/types";
+
+// Runs before the first paint, so a visitor who chose dark never sees a light flash.
+const THEME_SCRIPT = `(function(){var t="light";try{if(localStorage.getItem("${AppConst.THEME_KEY}")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t})()`;
+
+// The same for the accessibility settings: classes on <html>, saved by useAccessibility.
+const A11Y_SCRIPT = `(function(){try{var c=JSON.parse(localStorage.getItem("${AppConst.A11Y_KEY}")||"[]");c.forEach(function(n){if(/^[a-z0-9-]+$/.test(n))document.documentElement.classList.add(n)})}catch(e){}})()`;
 
 export default function Head() {
   const urls = [
@@ -10,8 +17,7 @@ export default function Head() {
   ];
 
   return (
-    // eslint-disable-next-line @next/next/no-head-element -- App Router: intentional <head> merge, not Pages Router next/head
-    <head>
+    <>
       {urls.flatMap((url) => [
         <link
           key={`preconnect-${url}`}
@@ -24,11 +30,12 @@ export default function Head() {
 
       <script
         id="theme-script"
-        dangerouslySetInnerHTML={{
-          __html:
-            "(function(){try{var k='payload-theme';var t=localStorage.getItem(k);var next=(t==='dark'||t==='light')?t:'light';document.documentElement.setAttribute('data-theme',next);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();",
-        }}
+        dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
       />
-    </head>
+      <script
+        id="a11y-script"
+        dangerouslySetInnerHTML={{ __html: A11Y_SCRIPT }}
+      />
+    </>
   );
 }
